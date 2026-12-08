@@ -37,6 +37,12 @@ export interface Translations {
     pause: string;
     start: string;
     resetAria: string;
+    presetsLabel: string;
+    breakLabel: string;
+    sessionsDone: (n: number) => string;
+    timerDoneTitle: string;
+    muteAria: string;
+    unmuteAria: string;
   };
   shortcuts: {
     title: string;
@@ -67,27 +73,43 @@ export interface Translations {
     openNotes: string;
     linksTitle: string;
     linksSub: string;
+    emptyToday: string;
+    emptyUpcoming: string;
+    emptyHabits: string;
+    emptyNotes: string;
+    emptyLinks: string;
+    allTodayDone: string;
+    quickSearchPlaceholder: string;
   };
   calendar: {
     title: string;
-    monthHeader: string;
-    eventsScheduled: (n: number) => string;
+    eventsScheduled: (monthYear: string, n: number) => string;
     dayMode: string;
     monthMode: string;
     all: string;
     categories: Record<EventCategory, string>;
     dayInitials: string[];
-    dayNames: string[];
-    monthName: string;
+    prevMonthAria: string;
+    nextMonthAria: string;
     today: string;
     todayLabel: string;
-    allEventsTitle: string;
+    allEventsTitle: (monthYear: string) => string;
     summaryCounts: (evCount: number, taskCount: number) => string;
     eventsFound: (n: number) => string;
     add: string;
-    emptyDay: (day: number) => string;
+    emptyDay: (dayLabel: string) => string;
     schedulePrompt: string;
     tasksDueOnDate: string;
+    editEvent: string;
+    deleteEvent: string;
+    eventTitleLabel: string;
+    eventCategoryLabel: string;
+    startTimeLabel: string;
+    endTimeLabel: string;
+    locationLabel: string;
+    dateLabel: string;
+    saveChanges: string;
+    cancel: string;
   };
   tasks: {
     title: string;
@@ -108,6 +130,37 @@ export interface Translations {
     habitsTitle: string;
     habitsSub: string;
     streak: (days: number) => string;
+    emptyHabits: string;
+    editTaskAria: string;
+    deleteTaskAria: string;
+    editTaskTitle: string;
+    taskNameLabel: string;
+    projectLabel: string;
+    dueDateLabel: string;
+    dueTimeLabel: string;
+    priorityLabel: string;
+    routineLabel: string;
+    routineIntervalPh: string;
+    addHabitBtn: string;
+    editHabitAria: string;
+    deleteHabitAria: string;
+    addHabitTitle: string;
+    editHabitTitle: string;
+    habitTitleLabel: string;
+    habitTitlePh: string;
+    habitTargetLabel: string;
+    habitTargetPh: string;
+    habitStreakLabel: string;
+    habitProgressLabel: string;
+    saveBtn: string;
+    cancelBtn: string;
+    sortLabel: string;
+    sortOptions: {
+      default: string;
+      priority: string;
+      date: string;
+    };
+    clearCompletedBtn: string;
   };
   notes: {
     title: string;
@@ -130,9 +183,23 @@ export interface Translations {
     addLink: string;
     openLink: string;
     justNow: string;
+    templateMeetingBtn: string;
+    templateReflectionBtn: string;
+    meetingTemplateBody: string;
+    reflectionTemplateBody: string;
+    editLinkTitle: string;
+    editLinkAria: string;
+    deleteLinkAria: string;
+    emptyLinks: string;
+    linkTitleLabel: string;
+    linkUrlLabel: string;
+    linkFolderLabel: string;
+    linkDescLabel: string;
+    saveLinkBtn: string;
+    cancelBtn: string;
   };
   finance: {
-    balanceSheetTitle: string;
+    balanceSheetTitle: (dateLabel: string) => string;
     netWorth: string;
     netWorthSub: string;
     assetsLabel: string;
@@ -140,7 +207,7 @@ export interface Translations {
     debtLabel: string;
     debtOwed: string;
     assetsByOwner: string;
-    vsLastMonth: string;
+    vsLastMonth: (prevMonth: string) => string;
     viewFullSheet: string;
     menuTitle: string;
     customize: string;
@@ -175,6 +242,91 @@ export interface Translations {
     duePrefix: string;
     settled: string;
     markSettled: string;
+    openingBalanceBtn: string;
+    openingBalanceTitle: string;
+    openingBalanceSub: string;
+    walletNameLabel: string;
+    walletNamePh: string;
+    ownerLabel: string;
+    ownerPh: string;
+    initialBalanceLabel: string;
+    saveBalanceBtn: string;
+    addWalletBtn: string;
+    editBalanceBtn: string;
+    deleteWalletBtn: string;
+    transferBtn: string;
+    transferTitle: string;
+    transferSub: string;
+    fromWalletLabel: string;
+    toWalletLabel: string;
+    transferAmountLabel: string;
+    transferSameWalletErr: string;
+    transferInsufficientErr: string;
+    transferInvalidAmountErr: string;
+    needTwoWalletsHint: string;
+    editTxTitle: string;
+    txDescLabel: string;
+    txTypeLabel: string;
+    txAmountLabel: string;
+    txCategoryLabel: string;
+    txWalletLabel: string;
+    txDateLabel: string;
+    txRoutineLabel: string;
+    addBudgetBtn: string;
+    addBudgetTitle: string;
+    editBudgetTitle: string;
+    budgetNameLabel: string;
+    budgetNamePh: string;
+    budgetLimitLabel: string;
+    budgetSpentLabel: string;
+    addGoalBtn: string;
+    addGoalTitle: string;
+    editGoalTitle: string;
+    goalNameLabel: string;
+    goalNamePh: string;
+    goalTargetLabel: string;
+    goalSavedLabel: string;
+    goalDeadlineLabel: string;
+    customDepositBtn: string;
+    depositAmountLabel: string;
+    depositTitle: string;
+    addAssetBtn: string;
+    addAssetTitle: string;
+    editAssetTitle: string;
+    assetNameLabel: string;
+    assetNamePh: string;
+    assetKindLabel: string;
+    assetKindPh: string;
+    assetValueLabel: string;
+    addDebtBtn: string;
+    addDebtTitle: string;
+    editDebtTitle: string;
+    debtTitleLabel: string;
+    debtTitlePh: string;
+    debtAmountLabel: string;
+    debtKindLabel: string;
+    debtPayableOption: string;
+    debtReceivableOption: string;
+    debtDueLabel: string;
+    editBtn: string;
+    deleteBtn: string;
+    saveBtn: string;
+    cancelBtn: string;
+    emptyWallets: string;
+    emptyTx: string;
+    emptyBudgets: string;
+    emptyGoals: string;
+    emptyAssets: string;
+    emptyDebts: string;
+    txSearchPh: string;
+    txTypeAll: string;
+    txTypeIn: string;
+    txTypeOut: string;
+    allWalletsOption: string;
+    clearFilters: string;
+    exportCsvBtn: string;
+    filteredInLabel: string;
+    filteredOutLabel: string;
     dashboard: {
       cashflowChartTitle: string;
       cashflowChartSub: string;
@@ -183,7 +335,7 @@ export interface Translations {
       legendIncome: string;
       legendExpense: string;
       legendSurplus: string;
-      selectedMonthLabel: (label: string) => string;
+      selectedMonthLabel: (monthYear: string) => string;
       surplusLabel: string;
       deficitLabel: string;
       momChangeLabel: string;
@@ -279,11 +431,30 @@ export interface Translations {
     noteBody: string;
     urlLabel: string;
     shortDesc: string;
+    linkFolderPh: string;
+    categoryChipsExpense: string[];
+    categoryChipsIncome: string[];
     cancel: string;
     save: string;
   };
   settings: {
     usernameLabel: string;
+    onboardingBtnTitle: string;
+    onboardingBtnSub: string;
+    share: {
+      title: string;
+      sub: string;
+      shareAppBtn: string;
+      copyInviteBtn: string;
+      copyProgressBtn: string;
+      inviteText: (url: string) => string;
+      progressText: (name: string, done: number, total: number, streak: number, url: string) => string;
+      copiedToast: string;
+      sharedToast: string;
+      shareFailed: string;
+    };
+    financeShortcutTitle: string;
+    financeShortcutSub: string;
     languageTitle: string;
     languageSub: string;
     themeTitle: string;
@@ -350,9 +521,15 @@ export interface Translations {
       confirmDriveOverwrite: (fileName: string, lastModified: string) => string;
       confirmDriveRestore: (date: string, tasks: number, notes: number, txs: number) => string;
       confirmLocalImport: (date: string, tasks: number, notes: number, txs: number) => string;
-      confirmReset: string;
+      confirmResetStep1Title: string;
+      confirmResetStep1: string;
+      confirmResetStep1Yes: string;
+      confirmResetStep2Title: string;
+      confirmResetStep2: string;
+      confirmResetStep2Yes: string;
       confirmBtn: string;
       cancelBtn: string;
+      statusResetDone: string;
       statusExported: string;
       statusImported: string;
       statusDriveSaved: string;
@@ -406,6 +583,49 @@ export interface Translations {
     homePromptBtn: string;
     closeBtn: string;
   };
+  onboarding: {
+    title: string;
+    subtitle: string;
+    stepNameLabel: string;
+    stepNamePh: string;
+    stepPresetLabel: string;
+    stepDataLabel: string;
+    dataDemoTitle: string;
+    dataDemoSub: string;
+    dataEmptyTitle: string;
+    dataEmptySub: string;
+    startBtn: string;
+    skipBtn: string;
+  };
+  toasts: {
+    taskCreated: string;
+    eventCreated: string;
+    noteCreated: string;
+    txCreated: string;
+    linkCreated: string;
+    updated: string;
+    deleted: string;
+    transferDone: string;
+    onboardingDone: string;
+    presetApplied: string;
+    csvExported: string;
+    clearedCompleted: string;
+  };
+  globalSearch: {
+    title: string;
+    placeholder: string;
+    emptyQuery: string;
+    noResults: string;
+    sections: {
+      tasks: string;
+      events: string;
+      notes: string;
+      links: string;
+      transactions: string;
+    };
+    shortcutHint: string;
+    closeBtn: string;
+  };
 }
 
 export const DICTIONARY: Record<AppLang, Translations> = {
@@ -444,6 +664,12 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       pause: 'Jeda',
       start: 'Mulai',
       resetAria: 'Setel ulang timer',
+      presetsLabel: 'Durasi sesi fokus',
+      breakLabel: 'Jeda',
+      sessionsDone: (n) => `${n} sesi fokus hari ini`,
+      timerDoneTitle: 'Sesi selesai! Waktunya jeda sejenak.',
+      muteAria: 'Matikan suara timer',
+      unmuteAria: 'Aktifkan suara timer',
     },
     shortcuts: {
       title: 'Pintasan Ruang Kerja',
@@ -474,11 +700,17 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       openNotes: 'Buka ruang catatan',
       linksTitle: 'Tautan Penting',
       linksSub: 'Akses cepat dokumen eksternal',
+      emptyToday: 'Belum ada tugas untuk hari ini.',
+      emptyUpcoming: 'Belum ada tenggat atau jadwal rutin.',
+      emptyHabits: 'Belum ada kebiasaan yang dilacak.',
+      emptyNotes: 'Belum ada catatan tersimpan.',
+      emptyLinks: 'Belum ada tautan tersimpan.',
+      allTodayDone: 'Hebat! Semua tugas hari ini sudah selesai.',
+      quickSearchPlaceholder: 'Cari tugas, agenda, catatan, tautan, atau transaksi...',
     },
     calendar: {
       title: 'Kalender & Jadwal',
-      monthHeader: 'Desember 2026',
-      eventsScheduled: (n) => `Desember 2026 · ${n} agenda terjadwal`,
+      eventsScheduled: (monthYear, n) => `${monthYear} · ${n} agenda terjadwal`,
       dayMode: 'Hari',
       monthMode: 'Bulan',
       all: 'Semua',
@@ -488,17 +720,27 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         pribadi: 'Agenda Pribadi',
       },
       dayInitials: ['S', 'S', 'R', 'K', 'J', 'S', 'M'],
-      dayNames: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
-      monthName: 'Desember',
+      prevMonthAria: 'Bulan sebelumnya',
+      nextMonthAria: 'Bulan berikutnya',
       today: 'Hari Ini',
       todayLabel: 'Hari ini',
-      allEventsTitle: 'Semua Agenda Desember 2026',
+      allEventsTitle: (monthYear) => `Semua Agenda ${monthYear}`,
       summaryCounts: (evCount, taskCount) => `${evCount} agenda · ${taskCount} tugas`,
       eventsFound: (n) => `${n} agenda ditemukan`,
       add: 'Tambah',
-      emptyDay: (day) => `Belum ada jadwal di tanggal ${day} Desember.`,
+      emptyDay: (dayLabel) => `Belum ada jadwal di ${dayLabel}.`,
       schedulePrompt: 'Jadwalkan sesuatu untuk hari ini',
       tasksDueOnDate: 'Tenggat tugas pada tanggal ini',
+      editEvent: 'Edit Agenda',
+      deleteEvent: 'Hapus Agenda',
+      eventTitleLabel: 'Judul Agenda',
+      eventCategoryLabel: 'Kategori',
+      startTimeLabel: 'Jam Mulai',
+      endTimeLabel: 'Jam Selesai',
+      locationLabel: 'Lokasi / Tautan',
+      dateLabel: 'Tanggal',
+      saveChanges: 'Simpan Perubahan',
+      cancel: 'Batal',
     },
     tasks: {
       title: 'Daftar Tugas & Rutin',
@@ -519,6 +761,37 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       habitsTitle: 'Target & Kebiasaan',
       habitsSub: 'Konsistensi harian',
       streak: (days) => `Rangkaian ${days} hari`,
+      emptyHabits: 'Belum ada target atau kebiasaan yang ditambahkan.',
+      editTaskAria: 'Edit tugas',
+      deleteTaskAria: 'Hapus tugas',
+      editTaskTitle: 'Edit Tugas',
+      taskNameLabel: 'Nama Tugas',
+      projectLabel: 'Proyek / Label',
+      dueDateLabel: 'Tanggal Jatuh Tempo',
+      dueTimeLabel: 'Jam Target',
+      priorityLabel: 'Prioritas',
+      routineLabel: 'Jadikan tugas rutin berkala',
+      routineIntervalPh: 'Contoh: Setiap Senin, Bulanan',
+      addHabitBtn: 'Tambah',
+      editHabitAria: 'Edit kebiasaan',
+      deleteHabitAria: 'Hapus kebiasaan',
+      addHabitTitle: 'Tambah Target & Kebiasaan',
+      editHabitTitle: 'Edit Target & Kebiasaan',
+      habitTitleLabel: 'Nama Kebiasaan / Target',
+      habitTitlePh: 'Contoh: Olahraga pagi 20 menit',
+      habitTargetLabel: 'Target Frekuensi',
+      habitTargetPh: 'Contoh: 5 hari / minggu',
+      habitStreakLabel: 'Rangkaian Hari (Streak)',
+      habitProgressLabel: 'Progres Mingguan (%)',
+      saveBtn: 'Simpan',
+      cancelBtn: 'Batal',
+      sortLabel: 'Urutkan',
+      sortOptions: {
+        default: 'Urutan Asli',
+        priority: 'Prioritas Tertinggi',
+        date: 'Tenggat Terdekat',
+      },
+      clearCompletedBtn: 'Bersihkan Selesai',
     },
     notes: {
       title: 'Catatan & Refleksi',
@@ -545,9 +818,25 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       addLink: 'Tambah Tautan',
       openLink: 'Buka tautan',
       justNow: 'Baru saja',
+      templateMeetingBtn: '+ Template Rapat',
+      templateReflectionBtn: '+ Template Refleksi',
+      meetingTemplateBody:
+        'Agenda:\n- \n\nPoin Diskusi:\n- \n\nTindak Lanjut (Action Items):\n- [ ] ',
+      reflectionTemplateBody:
+        'Hal yang berjalan baik hari ini:\n- \n\nPelajaran / Tantangan:\n- \n\n1 Prioritas utama besok:\n- ',
+      editLinkTitle: 'Edit Tautan Penting',
+      editLinkAria: 'Edit tautan',
+      deleteLinkAria: 'Hapus tautan',
+      emptyLinks: 'Belum ada tautan penting tersimpan. Tambahkan tautan Drive, Notion, atau referensi kerjamu.',
+      linkTitleLabel: 'Judul Tautan',
+      linkUrlLabel: 'URL Tautan',
+      linkFolderLabel: 'Folder / Kategori',
+      linkDescLabel: 'Deskripsi Singkat',
+      saveLinkBtn: 'Simpan Tautan',
+      cancelBtn: 'Batal',
     },
     finance: {
-      balanceSheetTitle: 'Neraca Keuangan · 7 Des 2026',
+      balanceSheetTitle: (dateLabel) => `Neraca Keuangan · ${dateLabel}`,
       netWorth: 'Kekayaan bersih',
       netWorthSub: 'Sisa kekayaan kalau semua utang dilunasi hari ini',
       assetsLabel: 'Harta',
@@ -555,7 +844,7 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       debtLabel: '- Utang',
       debtOwed: 'yang harus dibayar',
       assetsByOwner: 'Harta per pemilik',
-      vsLastMonth: 'vs akhir Nov',
+      vsLastMonth: (prevMonth) => `vs akhir ${prevMonth}`,
       viewFullSheet: 'Lihat neraca lengkap',
       menuTitle: 'Menu Keuangan',
       customize: 'Atur',
@@ -611,6 +900,92 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       duePrefix: 'Jatuh tempo',
       settled: 'Lunas',
       markSettled: 'Tandai Lunas',
+      openingBalanceBtn: 'Saldo Awal',
+      openingBalanceTitle: 'Atur Saldo Awal & Dompet',
+      openingBalanceSub:
+        'Masukkan saldo awal dompet/rekening yang sudah ada atau tambahkan dompet baru untuk mulai mencatat keuanganmu.',
+      walletNameLabel: 'Nama Dompet / Rekening',
+      walletNamePh: 'Contoh: BCA Utama, Tunai, GoPay',
+      ownerLabel: 'Pemilik',
+      ownerPh: 'Contoh: Pribadi / Bersama',
+      initialBalanceLabel: 'Saldo Awal (Rp)',
+      saveBalanceBtn: 'Simpan Saldo',
+      addWalletBtn: 'Tambah Dompet & Saldo Awal',
+      editBalanceBtn: 'Ubah Saldo',
+      deleteWalletBtn: 'Hapus dompet',
+      transferBtn: 'Transfer',
+      transferTitle: 'Transfer Antar Dompet',
+      transferSub: 'Pindahkan dana antar rekening/dompet tanpa memengaruhi total pengeluaran bulanan.',
+      fromWalletLabel: 'Dari Dompet',
+      toWalletLabel: 'Ke Dompet',
+      transferAmountLabel: 'Nominal Transfer (Rp)',
+      transferSameWalletErr: 'Pilih dompet tujuan yang berbeda dari dompet asal.',
+      transferInsufficientErr: 'Saldo dompet asal tidak mencukupi untuk nominal ini.',
+      transferInvalidAmountErr: 'Masukkan nominal transfer lebih dari Rp 0.',
+      needTwoWalletsHint: 'Tambahkan minimal 2 dompet untuk melakukan transfer antar dompet.',
+      editTxTitle: 'Edit Transaksi',
+      txDescLabel: 'Keterangan Transaksi',
+      txTypeLabel: 'Jenis',
+      txAmountLabel: 'Nominal (Rp)',
+      txCategoryLabel: 'Kategori',
+      txWalletLabel: 'Wallet',
+      txDateLabel: 'Tanggal',
+      txRoutineLabel: 'Tandai sebagai transaksi rutin berkala',
+      addBudgetBtn: 'Tambah Anggaran',
+      addBudgetTitle: 'Tambah Anggaran Kategori',
+      editBudgetTitle: 'Edit Anggaran',
+      budgetNameLabel: 'Nama Kategori Anggaran',
+      budgetNamePh: 'Contoh: Rumah Tangga, Transportasi',
+      budgetLimitLabel: 'Batas Anggaran (Rp)',
+      budgetSpentLabel: 'Sudah Terpakai (Rp)',
+      addGoalBtn: 'Tambah Goal',
+      addGoalTitle: 'Tambah Goal & Tabungan',
+      editGoalTitle: 'Edit Goal & Tabungan',
+      goalNameLabel: 'Nama Target Tabungan',
+      goalNamePh: 'Contoh: Dana Darurat, Liburan',
+      goalTargetLabel: 'Target Dana (Rp)',
+      goalSavedLabel: 'Sudah Terkumpul (Rp)',
+      goalDeadlineLabel: 'Tenggat / Target Waktu',
+      customDepositBtn: 'Setor',
+      depositAmountLabel: 'Nominal Setoran (Rp)',
+      depositTitle: 'Tambah Dana ke Tabungan',
+      addAssetBtn: 'Tambah Aset',
+      addAssetTitle: 'Tambah Aset & Investasi',
+      editAssetTitle: 'Edit Aset & Investasi',
+      assetNameLabel: 'Nama Aset',
+      assetNamePh: 'Contoh: Reksa Dana Pasar Uang, Emas',
+      assetKindLabel: 'Jenis / Kategori',
+      assetKindPh: 'Contoh: Reksa Dana, Saham, Emas',
+      assetValueLabel: 'Nilai Saat Ini (Rp)',
+      addDebtBtn: 'Catat Utang / Piutang',
+      addDebtTitle: 'Catat Utang atau Piutang',
+      editDebtTitle: 'Edit Catatan Utang / Piutang',
+      debtTitleLabel: 'Keterangan',
+      debtTitlePh: 'Contoh: Cicilan Laptop / Piutang Teman',
+      debtAmountLabel: 'Nominal (Rp)',
+      debtKindLabel: 'Jenis Catatan',
+      debtPayableOption: 'Utang (Harus Dibayar)',
+      debtReceivableOption: 'Piutang (Akan Diterima)',
+      debtDueLabel: 'Tanggal Jatuh Tempo',
+      editBtn: 'Edit',
+      deleteBtn: 'Hapus',
+      saveBtn: 'Simpan',
+      cancelBtn: 'Batal',
+      emptyWallets: 'Belum ada dompet. Klik "Saldo Awal" untuk mengisi saldo pertamamu.',
+      emptyTx: 'Belum ada transaksi tercatat.',
+      emptyBudgets: 'Belum ada anggaran kategori.',
+      emptyGoals: 'Belum ada target tabungan.',
+      emptyAssets: 'Belum ada aset investasi tercatat.',
+      emptyDebts: 'Tidak ada catatan utang atau piutang.',
+      txSearchPh: 'Cari keterangan atau kategori...',
+      txTypeAll: 'Semua',
+      txTypeIn: 'Masuk',
+      txTypeOut: 'Keluar',
+      allWalletsOption: 'Semua Dompet',
+      clearFilters: 'Reset Filter',
+      exportCsvBtn: 'Ekspor CSV',
+      filteredInLabel: 'Masuk',
+      filteredOutLabel: 'Keluar',
       dashboard: {
         cashflowChartTitle: 'Grafik Perubahan Arus Kas & Kekayaan',
         cashflowChartSub: 'Ketuk atau arahkan kursor ke tiap bulan untuk melihat detail perubahan',
@@ -619,7 +994,7 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         legendIncome: 'Pemasukan',
         legendExpense: 'Pengeluaran',
         legendSurplus: 'Surplus bersih',
-        selectedMonthLabel: (label) => `Rincian ${label} 2026`,
+        selectedMonthLabel: (monthYear) => `Rincian ${monthYear}`,
         surplusLabel: 'Surplus',
         deficitLabel: 'Defisit',
         momChangeLabel: 'vs bulan lalu',
@@ -800,11 +1175,32 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       noteBody: 'Isi Catatan',
       urlLabel: 'URL Tautan',
       shortDesc: 'Deskripsi Singkat',
+      linkFolderPh: 'Contoh: Referensi, Kerja, Riset',
+      categoryChipsExpense: ['Belanja Bulanan', 'Makan & Minum', 'Transportasi', 'Tagihan', 'Kesehatan'],
+      categoryChipsIncome: ['Gaji', 'Bonus', 'Freelance', 'Investasi'],
       cancel: 'Batal',
       save: 'Simpan',
     },
     settings: {
       usernameLabel: 'Nama Pengguna / Ruang Kerja',
+      onboardingBtnTitle: 'Panduan Mulai Cepat & Profil',
+      onboardingBtnSub: 'Atur ulang sapaan nama, pilih gaya tampilan, atau muat data contoh/kosong',
+      share: {
+        title: `Bagikan ${APP_NAME} ke Teman`,
+        sub: 'Ajak teman mencoba ruang kerja terpadu atau bagikan ringkasan progres harianmu tanpa angka keuangan.',
+        shareAppBtn: 'Bagikan Aplikasi',
+        copyInviteBtn: 'Salin Undangan',
+        copyProgressBtn: 'Salin Progres Hari Ini',
+        inviteText: (url) =>
+          `Aku lagi pakai ${APP_NAME} buat atur tugas, jadwal, catatan, dan keuangan pribadi dalam satu tempat—bisa jalan offline & di-custom modulnya. Coba di sini: ${url}`,
+        progressText: (name, done, total, streak, url) =>
+          `Progres ${name} hari ini di ${APP_NAME}: ${done}/${total} tugas selesai, rangkaian kebiasaan ${streak} hari! ${url}`,
+        copiedToast: 'Teks berhasil disalin ke papan klip.',
+        sharedToast: 'Siap dibagikan!',
+        shareFailed: 'Gagal menyalin teks. Coba lagi.',
+      },
+      financeShortcutTitle: 'Buka Ruang Keuangan & Neraca',
+      financeShortcutSub: 'Catat transaksi, transfer dompet, anggaran, dan laporan keuangan kapan saja',
       languageTitle: 'Bahasa Aplikasi',
       languageSub: 'Pilih Bahasa Indonesia atau English untuk seluruh antarmuka',
       themeTitle: 'Mode Tampilan Layar',
@@ -837,8 +1233,8 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         'Gunakan di Chrome Android atau laptop berfitur Touch ID / Windows Hello',
       biometricActive: 'Sidik Jari Aktif',
       biometricRegister: 'Daftarkan Sidik Jari',
-      resetTitle: 'Setel Ulang Data Demo',
-      resetSub: 'Kembalikan contoh tugas, jadwal, catatan, keuangan, dan modul ke kondisi awal',
+      resetTitle: 'Reset Demo (Kosongkan Semua Data)',
+      resetSub: 'Hapus seluruh data demo tugas, jadwal, catatan, dan keuangan menjadi kosong semua',
       feedback: {
         minLen: 'Password minimal 4 karakter.',
         mismatch: 'Konfirmasi password tidak cocok.',
@@ -878,10 +1274,17 @@ export const DICTIONARY: Record<AppLang, Translations> = {
           `Pulihkan data dari cadangan Google Drive (${date})? Data lokal saat ini akan diganti dengan ${tasks} tugas, ${notes} catatan, dan ${txs} transaksi keuangan dari cadangan.`,
         confirmLocalImport: (date, tasks, notes, txs) =>
           `Impor file cadangan lokal (${date})? Data saat ini akan diganti dengan ${tasks} tugas, ${notes} catatan, dan ${txs} transaksi keuangan.`,
-        confirmReset:
-          'Kembalikan semua tugas, jadwal, catatan, keuangan, dan susunan modul ke contoh awal? Perubahan lokal yang belum dicadangkan akan hilang.',
+        confirmResetStep1Title: 'Verifikasi 1 dari 2 · Hapus Data Demo',
+        confirmResetStep1:
+          'Apakah Anda ingin menghapus semua data demo (tugas, jadwal, catatan, kebiasaan, tautan, dan seluruh keuangan) agar aplikasi menjadi kosong semua?',
+        confirmResetStep1Yes: 'Yes, Lanjutkan',
+        confirmResetStep2Title: 'Verifikasi 2 dari 2 · Konfirmasi Akhir',
+        confirmResetStep2:
+          'Verifikasi kedua: Semua data akan dihapus permanen menjadi kosong dan tidak dapat dikembalikan tanpa cadangan. Yakin ingin mengosongkan semua data?',
+        confirmResetStep2Yes: 'Yes, Hapus Semua Data',
         confirmBtn: 'Ya, Lanjutkan',
         cancelBtn: 'Batal',
+        statusResetDone: 'Seluruh data demo telah dihapus. Ruang kerja kini kosong dan siap diisi data Anda.',
         statusExported: 'File cadangan JSON berhasil diunduh ke perangkat.',
         statusImported: 'Data ruang kerja berhasil dipulihkan dari file JSON.',
         statusDriveSaved: 'Data berhasil dicadangkan ke Google Drive pribadimu.',
@@ -948,6 +1351,49 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       homePromptBtn: 'Pasang',
       closeBtn: 'Tutup',
     },
+    onboarding: {
+      title: `Selamat datang di ${APP_NAME}`,
+      subtitle: 'Siapkan ruang kerja pribadimu dalam 10 detik. Semua pengaturan bisa diubah kapan saja.',
+      stepNameLabel: '1. Bagaimana kami menyapamu?',
+      stepNamePh: 'Masukkan nama panggilanmu...',
+      stepPresetLabel: '2. Pilih tata letak awal Beranda',
+      stepDataLabel: '3. Mulai dengan data apa?',
+      dataDemoTitle: 'Pakai Data Contoh',
+      dataDemoSub: 'Lihat contoh tugas, jadwal, catatan, dan keuangan agar cepat memahami fitur.',
+      dataEmptyTitle: 'Mulai Bersih (Kosong)',
+      dataEmptySub: 'Mulai dari ruang kerja kosong dan langsung isi datamu sendiri.',
+      startBtn: 'Masuk ke Ruang Kerja',
+      skipBtn: 'Lewati',
+    },
+    toasts: {
+      taskCreated: 'Tugas baru berhasil ditambahkan.',
+      eventCreated: 'Agenda berhasil dijadwalkan.',
+      noteCreated: 'Catatan baru berhasil disimpan.',
+      txCreated: 'Transaksi keuangan tercatat.',
+      linkCreated: 'Tautan penting tersimpan.',
+      updated: 'Perubahan berhasil disimpan.',
+      deleted: 'Item berhasil dihapus.',
+      transferDone: 'Transfer antar dompet berhasil.',
+      onboardingDone: 'Ruang kerja siap digunakan!',
+      presetApplied: 'Profil tata letak diterapkan.',
+      csvExported: 'File CSV transaksi berhasil diunduh.',
+      clearedCompleted: 'Tugas yang selesai telah dibersihkan.',
+    },
+    globalSearch: {
+      title: 'Pencarian Cepat Ruang Kerja',
+      placeholder: 'Ketik kata kunci tugas, agenda, catatan, tautan, atau transaksi...',
+      emptyQuery: 'Mulai ketik untuk mencari di seluruh tugas, jadwal, catatan, tautan, dan transaksi keuanganmu.',
+      noResults: 'Tidak ada item yang cocok dengan pencarianmu.',
+      sections: {
+        tasks: 'Tugas',
+        events: 'Jadwal & Agenda',
+        notes: 'Catatan & Refleksi',
+        links: 'Tautan Penting',
+        transactions: 'Transaksi Keuangan',
+      },
+      shortcutHint: 'Tips: Tekan Ctrl+K atau Cmd+K kapan saja untuk membuka pencarian.',
+      closeBtn: 'Tutup',
+    },
   },
   en: {
     nav: {
@@ -984,6 +1430,12 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       pause: 'Pause',
       start: 'Start',
       resetAria: 'Reset timer',
+      presetsLabel: 'Focus duration presets',
+      breakLabel: 'Break',
+      sessionsDone: (n) => `${n} focus sessions today`,
+      timerDoneTitle: 'Session complete! Time for a short break.',
+      muteAria: 'Mute timer sound',
+      unmuteAria: 'Unmute timer sound',
     },
     shortcuts: {
       title: 'Workspace Shortcuts',
@@ -1014,11 +1466,17 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       openNotes: 'Open notes space',
       linksTitle: 'Important Links',
       linksSub: 'Quick access to external documents',
+      emptyToday: 'No tasks scheduled for today yet.',
+      emptyUpcoming: 'No upcoming deadlines or routines yet.',
+      emptyHabits: 'No habits tracked yet.',
+      emptyNotes: 'No saved notes yet.',
+      emptyLinks: 'No saved links yet.',
+      allTodayDone: "Nice work! All of today's tasks are complete.",
+      quickSearchPlaceholder: 'Search tasks, events, notes, links, or transactions...',
     },
     calendar: {
       title: 'Calendar & Schedule',
-      monthHeader: 'December 2026',
-      eventsScheduled: (n) => `December 2026 · ${n} events scheduled`,
+      eventsScheduled: (monthYear, n) => `${monthYear} · ${n} events scheduled`,
       dayMode: 'Day',
       monthMode: 'Month',
       all: 'All',
@@ -1028,17 +1486,27 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         pribadi: 'Personal',
       },
       dayInitials: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
-      dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      monthName: 'December',
+      prevMonthAria: 'Previous month',
+      nextMonthAria: 'Next month',
       today: 'Today',
       todayLabel: 'Today',
-      allEventsTitle: 'All December 2026 Events',
+      allEventsTitle: (monthYear) => `All ${monthYear} Events`,
       summaryCounts: (evCount, taskCount) => `${evCount} events · ${taskCount} tasks`,
       eventsFound: (n) => `${n} events found`,
       add: 'Add',
-      emptyDay: (day) => `No events scheduled for December ${day}.`,
+      emptyDay: (dayLabel) => `No events scheduled for ${dayLabel}.`,
       schedulePrompt: 'Schedule something for this day',
       tasksDueOnDate: 'Tasks due on this date',
+      editEvent: 'Edit Event',
+      deleteEvent: 'Delete Event',
+      eventTitleLabel: 'Event Title',
+      eventCategoryLabel: 'Category',
+      startTimeLabel: 'Start Time',
+      endTimeLabel: 'End Time',
+      locationLabel: 'Location / Link',
+      dateLabel: 'Date',
+      saveChanges: 'Save Changes',
+      cancel: 'Cancel',
     },
     tasks: {
       title: 'Tasks & Routines',
@@ -1059,6 +1527,37 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       habitsTitle: 'Goals & Habits',
       habitsSub: 'Daily consistency',
       streak: (days) => `${days}-day streak`,
+      emptyHabits: 'No goals or habits added yet.',
+      editTaskAria: 'Edit task',
+      deleteTaskAria: 'Delete task',
+      editTaskTitle: 'Edit Task',
+      taskNameLabel: 'Task Name',
+      projectLabel: 'Project / Label',
+      dueDateLabel: 'Due Date',
+      dueTimeLabel: 'Due Time',
+      priorityLabel: 'Priority',
+      routineLabel: 'Repeat as a routine task',
+      routineIntervalPh: 'e.g. Every Monday, Monthly',
+      addHabitBtn: 'Add',
+      editHabitAria: 'Edit habit',
+      deleteHabitAria: 'Delete habit',
+      addHabitTitle: 'Add Goal & Habit',
+      editHabitTitle: 'Edit Goal & Habit',
+      habitTitleLabel: 'Habit / Goal Name',
+      habitTitlePh: 'e.g. 20-minute morning walk',
+      habitTargetLabel: 'Target Frequency',
+      habitTargetPh: 'e.g. 5 days / week',
+      habitStreakLabel: 'Current Streak (Days)',
+      habitProgressLabel: 'Weekly Progress (%)',
+      saveBtn: 'Save',
+      cancelBtn: 'Cancel',
+      sortLabel: 'Sort',
+      sortOptions: {
+        default: 'Default Order',
+        priority: 'Highest Priority',
+        date: 'Earliest Due',
+      },
+      clearCompletedBtn: 'Clear Done',
     },
     notes: {
       title: 'Notes & Reflections',
@@ -1085,9 +1584,25 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       addLink: 'Add Link',
       openLink: 'Open link',
       justNow: 'Just now',
+      templateMeetingBtn: '+ Meeting Template',
+      templateReflectionBtn: '+ Reflection Template',
+      meetingTemplateBody:
+        'Agenda:\n- \n\nDiscussion Notes:\n- \n\nAction Items:\n- [ ] ',
+      reflectionTemplateBody:
+        'What went well today:\n- \n\nLessons / Challenges:\n- \n\nTop priority for tomorrow:\n- ',
+      editLinkTitle: 'Edit Important Link',
+      editLinkAria: 'Edit link',
+      deleteLinkAria: 'Delete link',
+      emptyLinks: 'No important links saved yet. Store your Drive, Notion, or reference URLs here.',
+      linkTitleLabel: 'Link Title',
+      linkUrlLabel: 'Link URL',
+      linkFolderLabel: 'Folder / Category',
+      linkDescLabel: 'Short Description',
+      saveLinkBtn: 'Save Link',
+      cancelBtn: 'Cancel',
     },
     finance: {
-      balanceSheetTitle: 'Balance Sheet · Dec 7, 2026',
+      balanceSheetTitle: (dateLabel) => `Balance Sheet · ${dateLabel}`,
       netWorth: 'Net worth',
       netWorthSub: 'Remaining wealth if all debts were settled today',
       assetsLabel: 'Assets',
@@ -1095,7 +1610,7 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       debtLabel: '- Liabilities',
       debtOwed: 'to be paid',
       assetsByOwner: 'Assets by owner',
-      vsLastMonth: 'vs end of Nov',
+      vsLastMonth: (prevMonth) => `vs end of ${prevMonth}`,
       viewFullSheet: 'View full balance sheet',
       menuTitle: 'Finance Menu',
       customize: 'Customize',
@@ -1106,7 +1621,7 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         goal: 'Savings Goals',
         aset: 'Assets',
         alokasi: 'Allocation',
-        wallet: 'Wallets',
+        wallet: 'Wallets & Transfer',
         rutin: 'Recurring',
         laporan: 'Reports',
       },
@@ -1151,6 +1666,92 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       duePrefix: 'Due',
       settled: 'Settled',
       markSettled: 'Mark Settled',
+      openingBalanceBtn: 'Opening Balance',
+      openingBalanceTitle: 'Set Opening Balance & Wallets',
+      openingBalanceSub:
+        'Enter the opening balance for an existing wallet or add a new account to start tracking your finances.',
+      walletNameLabel: 'Wallet / Account Name',
+      walletNamePh: 'e.g. Primary Bank, Cash, E-Wallet',
+      ownerLabel: 'Owner',
+      ownerPh: 'e.g. Personal / Joint',
+      initialBalanceLabel: 'Opening Balance (Rp)',
+      saveBalanceBtn: 'Save Balance',
+      addWalletBtn: 'Add Wallet & Opening Balance',
+      editBalanceBtn: 'Edit Balance',
+      deleteWalletBtn: 'Delete wallet',
+      transferBtn: 'Transfer',
+      transferTitle: 'Transfer Between Wallets',
+      transferSub: 'Move funds between accounts without inflating your monthly expense totals.',
+      fromWalletLabel: 'From Wallet',
+      toWalletLabel: 'To Wallet',
+      transferAmountLabel: 'Transfer Amount (Rp)',
+      transferSameWalletErr: 'Choose a destination wallet different from the source wallet.',
+      transferInsufficientErr: 'Insufficient balance in the source wallet.',
+      transferInvalidAmountErr: 'Enter a transfer amount greater than Rp 0.',
+      needTwoWalletsHint: 'Add at least 2 wallets to transfer funds between accounts.',
+      editTxTitle: 'Edit Transaction',
+      txDescLabel: 'Transaction Description',
+      txTypeLabel: 'Type',
+      txAmountLabel: 'Amount (Rp)',
+      txCategoryLabel: 'Category',
+      txWalletLabel: 'Wallet',
+      txDateLabel: 'Date',
+      txRoutineLabel: 'Mark as recurring transaction',
+      addBudgetBtn: 'Add Budget',
+      addBudgetTitle: 'Add Category Budget',
+      editBudgetTitle: 'Edit Budget',
+      budgetNameLabel: 'Budget Category Name',
+      budgetNamePh: 'e.g. Groceries, Transport',
+      budgetLimitLabel: 'Budget Limit (Rp)',
+      budgetSpentLabel: 'Amount Spent (Rp)',
+      addGoalBtn: 'Add Goal',
+      addGoalTitle: 'Add Savings Goal',
+      editGoalTitle: 'Edit Savings Goal',
+      goalNameLabel: 'Goal Name',
+      goalNamePh: 'e.g. Emergency Fund, Vacation',
+      goalTargetLabel: 'Target Amount (Rp)',
+      goalSavedLabel: 'Saved So Far (Rp)',
+      goalDeadlineLabel: 'Target Date / Deadline',
+      customDepositBtn: 'Deposit',
+      depositAmountLabel: 'Deposit Amount (Rp)',
+      depositTitle: 'Add Funds to Goal',
+      addAssetBtn: 'Add Asset',
+      addAssetTitle: 'Add Asset & Investment',
+      editAssetTitle: 'Edit Asset & Investment',
+      assetNameLabel: 'Asset Name',
+      assetNamePh: 'e.g. Index Fund, Gold',
+      assetKindLabel: 'Asset Type',
+      assetKindPh: 'e.g. Mutual Fund, Stocks, Gold',
+      assetValueLabel: 'Current Value (Rp)',
+      addDebtBtn: 'Add Debt / Receivable',
+      addDebtTitle: 'Record Debt or Receivable',
+      editDebtTitle: 'Edit Debt / Receivable',
+      debtTitleLabel: 'Description',
+      debtTitlePh: 'e.g. Laptop Installment / Loan to Friend',
+      debtAmountLabel: 'Amount (Rp)',
+      debtKindLabel: 'Record Type',
+      debtPayableOption: 'Debt (Payable)',
+      debtReceivableOption: 'Receivable (Owed to You)',
+      debtDueLabel: 'Due Date',
+      editBtn: 'Edit',
+      deleteBtn: 'Delete',
+      saveBtn: 'Save',
+      cancelBtn: 'Cancel',
+      emptyWallets: 'No wallets yet. Click "Opening Balance" to set your starting funds.',
+      emptyTx: 'No transactions recorded yet.',
+      emptyBudgets: 'No category budgets set yet.',
+      emptyGoals: 'No savings goals added yet.',
+      emptyAssets: 'No investment assets recorded yet.',
+      emptyDebts: 'No debts or receivables recorded.',
+      txSearchPh: 'Search description or category...',
+      txTypeAll: 'All',
+      txTypeIn: 'Income',
+      txTypeOut: 'Expense',
+      allWalletsOption: 'All Wallets',
+      clearFilters: 'Reset Filters',
+      exportCsvBtn: 'Export CSV',
+      filteredInLabel: 'In',
+      filteredOutLabel: 'Out',
       dashboard: {
         cashflowChartTitle: 'Cashflow & Net Worth Trend',
         cashflowChartSub: 'Tap or hover any month bar to inspect monthly changes',
@@ -1159,7 +1760,7 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         legendIncome: 'Income',
         legendExpense: 'Expenses',
         legendSurplus: 'Net surplus',
-        selectedMonthLabel: (label) => `${label} 2026 Breakdown`,
+        selectedMonthLabel: (monthYear) => `${monthYear} Breakdown`,
         surplusLabel: 'Surplus',
         deficitLabel: 'Deficit',
         momChangeLabel: 'vs prev month',
@@ -1340,11 +1941,32 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       noteBody: 'Note Content',
       urlLabel: 'Link URL',
       shortDesc: 'Short Description',
+      linkFolderPh: 'e.g. Reference, Work, Research',
+      categoryChipsExpense: ['Groceries', 'Food & Dining', 'Transport', 'Bills', 'Health'],
+      categoryChipsIncome: ['Salary', 'Bonus', 'Freelance', 'Investments'],
       cancel: 'Cancel',
       save: 'Save',
     },
     settings: {
       usernameLabel: 'User / Workspace Name',
+      onboardingBtnTitle: 'Welcome Setup & Starter Profile',
+      onboardingBtnSub: 'Update your display name, pick a starter layout, or choose demo vs clean start',
+      share: {
+        title: `Share ${APP_NAME} with Friends`,
+        sub: 'Invite others to try this modular workspace or copy your daily progress streak without exposing financial numbers.',
+        shareAppBtn: 'Share App',
+        copyInviteBtn: 'Copy Invite',
+        copyProgressBtn: 'Copy Daily Recap',
+        inviteText: (url) =>
+          `I'm using ${APP_NAME} to organize tasks, schedule, notes, and personal finance in one customizable offline-ready workspace. Try it here: ${url}`,
+        progressText: (name, done, total, streak, url) =>
+          `${name}'s daily recap on ${APP_NAME}: ${done}/${total} tasks done, ${streak}-day habit streak! ${url}`,
+        copiedToast: 'Copied to clipboard.',
+        sharedToast: 'Ready to share!',
+        shareFailed: 'Could not copy to clipboard.',
+      },
+      financeShortcutTitle: 'Open Finance Workspace & Balance Sheet',
+      financeShortcutSub: 'Manage transactions, wallet transfers, budgets, and reports anytime',
       languageTitle: 'App Language',
       languageSub: 'Switch the entire interface between Bahasa Indonesia and English',
       themeTitle: 'Display Theme',
@@ -1377,8 +1999,8 @@ export const DICTIONARY: Record<AppLang, Translations> = {
         'Use Chrome on Android or a laptop with Touch ID / Windows Hello',
       biometricActive: 'Fingerprint Active',
       biometricRegister: 'Register Fingerprint',
-      resetTitle: 'Reset Demo Data',
-      resetSub: 'Restore sample tasks, schedule, notes, finances, and modules to defaults',
+      resetTitle: 'Reset Demo (Clear All Data)',
+      resetSub: 'Permanently clear all demo tasks, schedule, notes, and finance data to start empty',
       feedback: {
         minLen: 'Password must be at least 4 characters.',
         mismatch: 'Password confirmation does not match.',
@@ -1418,10 +2040,17 @@ export const DICTIONARY: Record<AppLang, Translations> = {
           `Restore workspace from Google Drive backup (${date})? Your current local data will be replaced with ${tasks} tasks, ${notes} notes, and ${txs} transactions.`,
         confirmLocalImport: (date, tasks, notes, txs) =>
           `Import local backup file (${date})? Current workspace data will be replaced with ${tasks} tasks, ${notes} notes, and ${txs} transactions.`,
-        confirmReset:
-          'Reset all tasks, schedule, notes, finances, and modules back to demo defaults? Unsaved local changes will be lost.',
+        confirmResetStep1Title: 'Verification 1 of 2 · Clear Demo Data',
+        confirmResetStep1:
+          'Do you want to delete all demo data (tasks, schedule, notes, habits, links, and all financial records) so the app starts completely empty?',
+        confirmResetStep1Yes: 'Yes, Continue',
+        confirmResetStep2Title: 'Verification 2 of 2 · Final Confirmation',
+        confirmResetStep2:
+          'Second verification: All data will be permanently cleared to zero unless you have a backup. Proceed to delete everything?',
+        confirmResetStep2Yes: 'Yes, Delete Everything',
         confirmBtn: 'Yes, Proceed',
         cancelBtn: 'Cancel',
+        statusResetDone: 'All demo data has been cleared. Your workspace is now empty and ready.',
         statusExported: 'Backup JSON file downloaded to your device.',
         statusImported: 'Workspace restored from local JSON backup.',
         statusDriveSaved: 'Workspace backed up to your Google Drive.',
@@ -1486,6 +2115,49 @@ export const DICTIONARY: Record<AppLang, Translations> = {
       homePromptTitle: 'Install DayFlow to Home Screen',
       homePromptDesc: 'Launch faster in standalone app mode and keep working offline.',
       homePromptBtn: 'Install',
+      closeBtn: 'Close',
+    },
+    onboarding: {
+      title: `Welcome to ${APP_NAME}`,
+      subtitle: 'Personalize your workspace in 10 seconds. Every option can be changed anytime.',
+      stepNameLabel: '1. What should we call you?',
+      stepNamePh: 'Enter your name...',
+      stepPresetLabel: '2. Pick your Home layout style',
+      stepDataLabel: '3. How would you like to start?',
+      dataDemoTitle: 'Start with Sample Data',
+      dataDemoSub: 'Explore realistic tasks, schedule, notes, and finance entries right away.',
+      dataEmptyTitle: 'Start Clean (Empty)',
+      dataEmptySub: 'Begin with a blank slate and enter only your own real data.',
+      startBtn: 'Enter Workspace',
+      skipBtn: 'Skip',
+    },
+    toasts: {
+      taskCreated: 'New task added.',
+      eventCreated: 'Event scheduled.',
+      noteCreated: 'New note saved.',
+      txCreated: 'Transaction recorded.',
+      linkCreated: 'Important link saved.',
+      updated: 'Changes saved.',
+      deleted: 'Item deleted.',
+      transferDone: 'Wallet transfer completed.',
+      onboardingDone: 'Your workspace is ready!',
+      presetApplied: 'Layout preset applied.',
+      csvExported: 'Transactions CSV downloaded.',
+      clearedCompleted: 'Completed tasks cleared.',
+    },
+    globalSearch: {
+      title: 'Quick Workspace Search',
+      placeholder: 'Search tasks, events, notes, links, or transactions...',
+      emptyQuery: 'Start typing to search across all your tasks, schedule, notes, links, and financial records.',
+      noResults: 'No matching items found across your workspace.',
+      sections: {
+        tasks: 'Tasks',
+        events: 'Schedule & Events',
+        notes: 'Notes & Reflections',
+        links: 'Important Links',
+        transactions: 'Transactions',
+      },
+      shortcutHint: 'Tip: Press Ctrl+K or Cmd+K anytime to open quick search.',
       closeBtn: 'Close',
     },
   },

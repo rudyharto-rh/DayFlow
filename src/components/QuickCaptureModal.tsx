@@ -83,6 +83,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   const [txAmount, setTxAmount] = useState('');
   const [txType, setTxType] = useState<'keluar' | 'masuk'>('keluar');
   const [txWalletId, setTxWalletId] = useState(wallets[0]?.id ?? 'w1');
+  const [linkFolder, setLinkFolder] = useState(lang === 'en' ? 'Reference' : 'Referensi');
 
   useEffect(() => {
     if (isOpen) {
@@ -95,8 +96,9 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       setTxAmount('');
       setTxType('keluar');
       setTxWalletId(wallets[0]?.id ?? 'w1');
+      setLinkFolder(lang === 'en' ? 'Reference' : 'Referensi');
     }
-  }, [isOpen, initialType, initialDate, wallets]);
+  }, [isOpen, initialType, initialDate, wallets, lang]);
 
   if (!isOpen) return null;
 
@@ -157,7 +159,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       onCreateLink({
         title: title.trim(),
         url: normalizedUrl,
-        folder: lang === 'en' ? 'Reference' : 'Referensi',
+        folder: linkFolder.trim() || (lang === 'en' ? 'Reference' : 'Referensi'),
         description: content.trim() || (lang === 'en' ? 'Saved link.' : 'Tautan tersimpan.'),
       });
     }
@@ -272,11 +274,15 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                     onChange={(e) => setTxWalletId(e.target.value)}
                     className="w-full h-11 px-3 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#E6E1D6] dark:border-[#342F28] text-xs text-[#26211B] dark:text-[#F3EFE6]"
                   >
-                    {wallets.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
+                    {wallets.length > 0 ? (
+                      wallets.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="w1">{lang === 'en' ? 'Primary Wallet' : 'Dompet Utama'}</option>
+                    )}
                   </select>
                 </div>
                 <div className="space-y-1.5">
@@ -291,6 +297,25 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                     className="w-full h-11 px-3 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#E6E1D6] dark:border-[#342F28] text-xs text-[#26211B] dark:text-[#F3EFE6]"
                   />
                 </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(txType === 'masuk' ? t.categoryChipsIncome : t.categoryChipsExpense).map((chip) => {
+                  const active = secondary.trim().toLowerCase() === chip.toLowerCase();
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setSecondary(chip)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#284B2A] text-white border-[#284B2A]'
+                          : 'bg-[#FAF8F4] dark:bg-[#26221D] text-[#5C544B] dark:text-[#C9C1B4] border-[#E6E1D6] dark:border-[#342F28] hover:border-[#C7A23A]'
+                      }`}
+                    >
+                      {chip}
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
@@ -443,17 +468,31 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
 
           {captureType === 'tautan' && (
             <>
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#5C544B] dark:text-[#C9C1B4]">
-                  {t.urlLabel}
-                </label>
-                <input
-                  type="text"
-                  value={secondary}
-                  onChange={(e) => setSecondary(e.target.value)}
-                  placeholder="https://drive.google.com/..."
-                  className="w-full h-11 px-3 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#E6E1D6] dark:border-[#342F28] text-xs text-[#26211B] dark:text-[#F3EFE6]"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-[#5C544B] dark:text-[#C9C1B4]">
+                    {t.urlLabel}
+                  </label>
+                  <input
+                    type="text"
+                    value={secondary}
+                    onChange={(e) => setSecondary(e.target.value)}
+                    placeholder="https://drive.google.com/..."
+                    className="w-full h-11 px-3 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#E6E1D6] dark:border-[#342F28] text-xs text-[#26211B] dark:text-[#F3EFE6]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-[#5C544B] dark:text-[#C9C1B4]">
+                    {t.folder}
+                  </label>
+                  <input
+                    type="text"
+                    value={linkFolder}
+                    onChange={(e) => setLinkFolder(e.target.value)}
+                    placeholder={t.linkFolderPh}
+                    className="w-full h-11 px-3 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#E6E1D6] dark:border-[#342F28] text-xs text-[#26211B] dark:text-[#F3EFE6]"
+                  />
+                </div>
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-[#5C544B] dark:text-[#C9C1B4]">

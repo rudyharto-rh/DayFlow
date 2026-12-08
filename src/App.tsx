@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen,
   Calendar,
+  CheckCircle2,
   CheckSquare,
   Home,
   MoreHorizontal,
@@ -10,18 +11,29 @@ import {
   WifiOff,
 } from 'lucide-react';
 import {
+  AssetItem,
+  BudgetCategoryItem,
+  DebtItem,
   EventCategory,
+  FinanceGoalItem,
   FinanceMenuSection,
+  HabitItem,
+  LinkItem,
   ModuleId,
   NavTab,
   NoteItem,
   NoteKind,
+  ScheduleEvent,
+  TaskItem,
   TaskPriority,
+  TransactionItem,
+  WalletItem,
   WorkspaceState,
 } from './types/modules';
 import {
   applyPresetToModules,
   BASE_MODULES,
+  EMPTY_WORKSPACE_STATE,
   INITIAL_WORKSPACE_STATE,
   TODAY_ISO,
 } from './data/initialData';
@@ -39,6 +51,8 @@ import { FinanceWorkspaceView } from './components/FinanceModule';
 import { ModuleCustomizerModal } from './components/ModuleCustomizerModal';
 import { QuickCaptureModal, QuickCaptureType } from './components/QuickCaptureModal';
 import { AppLockScreen } from './components/AppLockScreen';
+import { OnboardingModal, OnboardingStartMode } from './components/OnboardingModal';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { AppLang, DICTIONARY } from './i18n/translations';
 import { APP_NAME } from './config/brand';
 import { User as FirebaseUser } from 'firebase/auth';
@@ -63,6 +77,7 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 const STORAGE_KEY = 'rangkai_modular_workspace_v2';
 const THEME_STORAGE_KEY = 'rangkai_theme_v1';
 const LANG_STORAGE_KEY = 'rangkai_lang_v1';
+const ONBOARDING_DONE_KEY = 'dayflow_onboarding_done_v1';
 
 const NAV_IDS: Array<{ id: Exclude<NavTab, 'keuangan'>; icon: typeof Home }> = [
   { id: 'beranda', icon: Home },
@@ -130,6 +145,17 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('beranda');
   const [financeSection, setFinanceSection] = useState<FinanceMenuSection>('ringkasan');
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
+    try {
+      const hasWorkspace = window.localStorage.getItem(STORAGE_KEY) !== null;
+      const onboardingDone = window.localStorage.getItem(ONBOARDING_DONE_KEY) !== null;
+      return !hasWorkspace && !onboardingDone;
+    } catch {
+      return false;
+    }
+  });
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [quickCapture, setQuickCapture] = useState<{
     open: boolean;
     type: QuickCaptureType;
@@ -142,6 +168,27 @@ export default function App() {
 
   const pwa = usePWAInstall();
   const { isOnline, isOfflineReady } = useOnlineStatus();
+
+  const showToast = (text: string) => {
+    setToast({ id: Date.now(), text });
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -296,11 +343,28 @@ export default function App() {
     }));
   };
 
+  const handleUpdateTask = (updated: TaskItem) => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) => (t.id === updated.id ? updated : t)),
+    }));
+    showToast(DICTIONARY[lang].toasts.updated);
+  };
+
   const handleDeleteTask = (id: string) => {
     setState((prev) => ({
       ...prev,
       tasks: prev.tasks.filter((t) => t.id !== id),
     }));
+    showToast(DICTIONARY[lang].toasts.deleted);
+  };
+
+  const handleClearCompletedTasks = () => {
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.filter((t) => !t.completed),
+    }));
+    showToast(DICTIONARY[lang].toasts.clearedCompleted);
   };
 
   const handleToggleEvent = (id: string) => {
@@ -308,6 +372,22 @@ export default function App() {
       ...prev,
       events: prev.events.map((ev) => (ev.id === id ? { ...ev, completed: !ev.completed } : ev)),
     }));
+  };
+
+  const handleUpdateEvent = (updated: ScheduleEvent) => {
+    setState((prev) => ({
+      ...prev,
+      events: prev.events.map((ev) => (ev.id === updated.id ? updated : ev)),
+    }));
+    showToast(DICTIONARY[lang].toasts.updated);
+  };
+
+  const handleDeleteEvent = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      events: prev.events.filter((ev) => ev.id !== id),
+    }));
+    showToast(DICTIONARY[lang].toasts.deleted);
   };
 
   const handleToggleHabit = (id: string) => {
@@ -328,6 +408,42 @@ export default function App() {
     }));
   };
 
+  const handleSaveHabit = (payload: Omit<HabitItem, 'id'> & { id?: string }) => {
+    setState((prev) => {
+      if (payload.id) {
+        return {
+          ...prev,
+          habits: prev.habits.map((h) =>
+            h.id === payload.id ? { ...h, ...payload, id: payload.id } : h
+          ),
+        };
+      }
+      return {
+        ...prev,
+        habits: [
+          ...prev.habits,
+          {
+            id: `h-${Date.now()}`,
+            title: payload.title,
+            targetLabel: payload.targetLabel,
+            streakDays: payload.streakDays,
+            completedToday: payload.completedToday,
+            progressPercent: payload.progressPercent,
+          },
+        ],
+      };
+    });
+    showToast(DICTIONARY[lang].toasts.updated);
+  };
+
+  const handleDeleteHabit = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.filter((h) => h.id !== id),
+    }));
+    showToast(DICTIONARY[lang].toasts.deleted);
+  };
+
   const handleUpdateNote = (updated: NoteItem) => {
     setState((prev) => ({
       ...prev,
@@ -340,6 +456,15 @@ export default function App() {
       ...prev,
       notes: prev.notes.filter((n) => n.id !== id),
     }));
+    showToast(DICTIONARY[lang].toasts.deleted);
+  };
+
+  const handleUpdateLink = (updated: LinkItem) => {
+    setState((prev) => ({
+      ...prev,
+      links: prev.links.map((l) => (l.id === updated.id ? updated : l)),
+    }));
+    showToast(DICTIONARY[lang].toasts.updated);
   };
 
   const handleDeleteLink = (id: string) => {
@@ -347,6 +472,7 @@ export default function App() {
       ...prev,
       links: prev.links.filter((l) => l.id !== id),
     }));
+    showToast(DICTIONARY[lang].toasts.deleted);
   };
 
   const handleToggleFinanceHide = () => {
@@ -386,12 +512,294 @@ export default function App() {
     }));
   };
 
+  const handleSetWalletBalance = (walletId: string, balance: number) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        wallets: prev.finance.wallets.map((w) =>
+          w.id === walletId ? { ...w, balance: Math.max(0, balance) } : w
+        ),
+      },
+    }));
+  };
+
+  const handleAddWallet = (payload: { name: string; owner: string; balance: number }) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        wallets: [
+          ...prev.finance.wallets,
+          {
+            id: `w-${Date.now()}`,
+            name: payload.name,
+            owner: payload.owner,
+            balance: Math.max(0, payload.balance),
+          },
+        ],
+      },
+    }));
+  };
+
+  const handleUpdateWallet = (wallet: WalletItem) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        wallets: prev.finance.wallets.map((w) =>
+          w.id === wallet.id ? { ...wallet, balance: Math.max(0, wallet.balance) } : w
+        ),
+      },
+    }));
+  };
+
+  const handleDeleteWallet = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        wallets: prev.finance.wallets.filter((w) => w.id !== id),
+      },
+    }));
+  };
+
+  const handleTransferWallet = (payload: {
+    fromWalletId: string;
+    toWalletId: string;
+    amount: number;
+  }) => {
+    if (payload.fromWalletId === payload.toWalletId || payload.amount <= 0) return;
+    setState((prev) => {
+      const source = prev.finance.wallets.find((w) => w.id === payload.fromWalletId);
+      const target = prev.finance.wallets.find((w) => w.id === payload.toWalletId);
+      if (!source || !target || source.balance < payload.amount) return prev;
+      return {
+        ...prev,
+        finance: {
+          ...prev.finance,
+          wallets: prev.finance.wallets.map((w) => {
+            if (w.id === payload.fromWalletId) {
+              return { ...w, balance: Math.max(0, w.balance - payload.amount) };
+            }
+            if (w.id === payload.toWalletId) {
+              return { ...w, balance: w.balance + payload.amount };
+            }
+            return w;
+          }),
+        },
+      };
+    });
+    showToast(DICTIONARY[lang].toasts.transferDone);
+  };
+
+  const applyTxToBudgets = (
+    budgets: BudgetCategoryItem[],
+    tx: Pick<TransactionItem, 'type' | 'category' | 'amount'>,
+    sign: 1 | -1
+  ) => {
+    if (tx.type !== 'keluar' || !tx.category.trim()) return budgets;
+    const catLower = tx.category.toLowerCase();
+    return budgets.map((b) =>
+      b.name.toLowerCase().includes(catLower) || catLower.includes(b.name.toLowerCase())
+        ? { ...b, spent: Math.max(0, b.spent + sign * tx.amount) }
+        : b
+    );
+  };
+
+  const handleUpdateTransaction = (nextTx: TransactionItem) => {
+    setState((prev) => {
+      const oldTx = prev.finance.transactions.find((t) => t.id === nextTx.id);
+      if (!oldTx) return prev;
+
+      const oldDelta = oldTx.type === 'masuk' ? oldTx.amount : -oldTx.amount;
+      const nextDelta = nextTx.type === 'masuk' ? nextTx.amount : -nextTx.amount;
+
+      let walletsAfter = prev.finance.wallets.map((w) =>
+        w.id === oldTx.walletId ? { ...w, balance: Math.max(0, w.balance - oldDelta) } : w
+      );
+      walletsAfter = walletsAfter.map((w) =>
+        w.id === nextTx.walletId ? { ...w, balance: Math.max(0, w.balance + nextDelta) } : w
+      );
+
+      let budgetsAfter = applyTxToBudgets(prev.finance.budgets, oldTx, -1);
+      budgetsAfter = applyTxToBudgets(budgetsAfter, nextTx, 1);
+
+      return {
+        ...prev,
+        finance: {
+          ...prev.finance,
+          wallets: walletsAfter,
+          budgets: budgetsAfter,
+          transactions: prev.finance.transactions.map((t) => (t.id === nextTx.id ? nextTx : t)),
+        },
+      };
+    });
+  };
+
+  const handleDeleteTransaction = (id: string) => {
+    setState((prev) => {
+      const oldTx = prev.finance.transactions.find((t) => t.id === id);
+      if (!oldTx) return prev;
+
+      const oldDelta = oldTx.type === 'masuk' ? oldTx.amount : -oldTx.amount;
+      return {
+        ...prev,
+        finance: {
+          ...prev.finance,
+          wallets: prev.finance.wallets.map((w) =>
+            w.id === oldTx.walletId ? { ...w, balance: Math.max(0, w.balance - oldDelta) } : w
+          ),
+          budgets: applyTxToBudgets(prev.finance.budgets, oldTx, -1),
+          transactions: prev.finance.transactions.filter((t) => t.id !== id),
+        },
+      };
+    });
+  };
+
+  const handleSaveBudget = (payload: Omit<BudgetCategoryItem, 'id'> & { id?: string }) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        budgets: payload.id
+          ? prev.finance.budgets.map((b) =>
+              b.id === payload.id ? { ...b, ...payload, id: payload.id } : b
+            )
+          : [...prev.finance.budgets, { id: `b-${Date.now()}`, ...payload }],
+      },
+    }));
+  };
+
+  const handleDeleteBudget = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        budgets: prev.finance.budgets.filter((b) => b.id !== id),
+      },
+    }));
+  };
+
+  const handleSaveGoal = (payload: Omit<FinanceGoalItem, 'id'> & { id?: string }) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        goals: payload.id
+          ? prev.finance.goals.map((g) =>
+              g.id === payload.id ? { ...g, ...payload, id: payload.id } : g
+            )
+          : [...prev.finance.goals, { id: `g-${Date.now()}`, ...payload }],
+      },
+    }));
+  };
+
+  const handleDeleteGoal = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        goals: prev.finance.goals.filter((g) => g.id !== id),
+      },
+    }));
+  };
+
+  const handleSaveAsset = (payload: Omit<AssetItem, 'id'> & { id?: string }) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        assets: payload.id
+          ? prev.finance.assets.map((a) =>
+              a.id === payload.id ? { ...a, ...payload, id: payload.id } : a
+            )
+          : [...prev.finance.assets, { id: `a-${Date.now()}`, ...payload }],
+      },
+    }));
+  };
+
+  const handleDeleteAsset = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        assets: prev.finance.assets.filter((a) => a.id !== id),
+      },
+    }));
+  };
+
+  const handleSaveDebt = (payload: Omit<DebtItem, 'id'> & { id?: string }) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        debts: payload.id
+          ? prev.finance.debts.map((d) =>
+              d.id === payload.id ? { ...d, ...payload, id: payload.id } : d
+            )
+          : [...prev.finance.debts, { id: `d-${Date.now()}`, ...payload }],
+      },
+    }));
+  };
+
+  const handleDeleteDebt = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      finance: {
+        ...prev.finance,
+        debts: prev.finance.debts.filter((d) => d.id !== id),
+      },
+    }));
+  };
+
   const handleApplyPreset = (presetId: string) => {
     setState((prev) => ({
       ...prev,
       activePresetId: presetId,
       modules: applyPresetToModules(presetId),
     }));
+    showToast(DICTIONARY[lang].toasts.presetApplied);
+  };
+
+  const markOnboardingDone = () => {
+    try {
+      window.localStorage.setItem(ONBOARDING_DONE_KEY, '1');
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const handleCompleteOnboarding = (payload: {
+    userName: string;
+    presetId: string;
+    startMode: OnboardingStartMode;
+  }) => {
+    markOnboardingDone();
+    setState((prev) => {
+      const nextModules = applyPresetToModules(payload.presetId);
+      if (payload.startMode === 'empty') {
+        return {
+          ...EMPTY_WORKSPACE_STATE,
+          userName: payload.userName,
+          activePresetId: payload.presetId,
+          modules: nextModules,
+        };
+      }
+      return {
+        ...prev,
+        userName: payload.userName,
+        activePresetId: payload.presetId,
+        modules: nextModules,
+      };
+    });
+    setIsOnboardingOpen(false);
+    showToast(DICTIONARY[lang].toasts.onboardingDone);
+  };
+
+  const handleSkipOnboarding = () => {
+    markOnboardingDone();
+    setIsOnboardingOpen(false);
   };
 
   const handleToggleModule = (id: ModuleId) => {
@@ -457,6 +865,7 @@ export default function App() {
         ...prev.tasks,
       ],
     }));
+    showToast(DICTIONARY[lang].toasts.taskCreated);
   };
 
   const handleCreateEvent = (payload: {
@@ -483,6 +892,7 @@ export default function App() {
         },
       ],
     }));
+    showToast(DICTIONARY[lang].toasts.eventCreated);
   };
 
   const handleCreateNote = (payload: {
@@ -506,6 +916,7 @@ export default function App() {
         ...prev.notes,
       ],
     }));
+    showToast(DICTIONARY[lang].toasts.noteCreated);
   };
 
   const handleCreateTransaction = (payload: {
@@ -518,14 +929,25 @@ export default function App() {
   }) => {
     setState((prev) => {
       const delta = payload.type === 'masuk' ? payload.amount : -payload.amount;
-      const wallet = prev.finance.wallets.find((w) => w.id === payload.walletId);
+      const existingWallet = prev.finance.wallets.find((w) => w.id === payload.walletId);
+      const nextWallets =
+        prev.finance.wallets.length > 0
+          ? prev.finance.wallets.map((w) =>
+              w.id === payload.walletId ? { ...w, balance: Math.max(0, w.balance + delta) } : w
+            )
+          : [
+              {
+                id: payload.walletId || 'w1',
+                name: lang === 'en' ? 'Primary Wallet' : 'Dompet Utama',
+                owner: prev.userName || (lang === 'en' ? 'Personal' : 'Pribadi'),
+                balance: Math.max(0, delta),
+              },
+            ];
       return {
         ...prev,
         finance: {
           ...prev.finance,
-          wallets: prev.finance.wallets.map((w) =>
-            w.id === payload.walletId ? { ...w, balance: Math.max(0, w.balance + delta) } : w
-          ),
+          wallets: nextWallets,
           budgets:
             payload.type === 'keluar'
               ? prev.finance.budgets.map((b) =>
@@ -542,15 +964,16 @@ export default function App() {
               amount: payload.amount,
               type: payload.type,
               category: payload.category,
-              walletId: payload.walletId,
+              walletId: existingWallet?.id ?? nextWallets[0]?.id ?? payload.walletId,
               date: payload.date,
-              owner: wallet?.owner ?? 'Nadia',
+              owner: existingWallet?.owner ?? prev.userName ?? 'Pribadi',
             },
             ...prev.finance.transactions,
           ],
         },
       };
     });
+    showToast(DICTIONARY[lang].toasts.txCreated);
   };
 
   const handleCreateLink = (payload: {
@@ -569,6 +992,7 @@ export default function App() {
         ...prev.links,
       ],
     }));
+    showToast(DICTIONARY[lang].toasts.linkCreated);
   };
 
   if (securityConfig?.enabled && isLocked) {
@@ -669,12 +1093,15 @@ export default function App() {
             onOpenCustomizer={() => setIsCustomizerOpen(true)}
             onToggleTask={handleToggleTask}
             onToggleEvent={handleToggleEvent}
+            onUpdateEvent={handleUpdateEvent}
+            onDeleteEvent={handleDeleteEvent}
             onToggleHabit={handleToggleHabit}
             onToggleFinanceHide={handleToggleFinanceHide}
             onOpenFinanceSection={handleOpenFinanceSection}
             onOpenQuickCapture={(type = 'tugas', date = TODAY_ISO) =>
               setQuickCapture({ open: true, type, date })
             }
+            onOpenSearch={() => setIsSearchOpen(true)}
             pwa={pwa}
           />
         )}
@@ -692,6 +1119,22 @@ export default function App() {
             }
             onToggleDebtSettled={handleToggleDebtSettled}
             onAddGoalContribution={handleAddGoalContribution}
+            onSetWalletBalance={handleSetWalletBalance}
+            onAddWallet={handleAddWallet}
+            onUpdateWallet={handleUpdateWallet}
+            onDeleteWallet={handleDeleteWallet}
+            onTransferWallet={handleTransferWallet}
+            onUpdateTransaction={handleUpdateTransaction}
+            onDeleteTransaction={handleDeleteTransaction}
+            onSaveBudget={handleSaveBudget}
+            onDeleteBudget={handleDeleteBudget}
+            onSaveGoal={handleSaveGoal}
+            onDeleteGoal={handleDeleteGoal}
+            onSaveAsset={handleSaveAsset}
+            onDeleteAsset={handleDeleteAsset}
+            onSaveDebt={handleSaveDebt}
+            onDeleteDebt={handleDeleteDebt}
+            onNotify={showToast}
           />
         )}
 
@@ -701,8 +1144,12 @@ export default function App() {
             habits={state.habits}
             lang={lang}
             onToggleTask={handleToggleTask}
+            onUpdateTask={handleUpdateTask}
             onDeleteTask={handleDeleteTask}
             onToggleHabit={handleToggleHabit}
+            onSaveHabit={handleSaveHabit}
+            onDeleteHabit={handleDeleteHabit}
+            onClearCompleted={handleClearCompletedTasks}
             onOpenQuickAdd={(type) =>
               setQuickCapture({ open: true, type, date: TODAY_ISO })
             }
@@ -715,6 +1162,9 @@ export default function App() {
             tasks={state.tasks}
             lang={lang}
             onToggleEvent={handleToggleEvent}
+            onToggleTask={handleToggleTask}
+            onUpdateEvent={handleUpdateEvent}
+            onDeleteEvent={handleDeleteEvent}
             onAddQuickEvent={(date) =>
               setQuickCapture({ open: true, type: 'jadwal', date })
             }
@@ -731,6 +1181,7 @@ export default function App() {
             }
             onUpdateNote={handleUpdateNote}
             onDeleteNote={handleDeleteNote}
+            onUpdateLink={handleUpdateLink}
             onDeleteLink={handleDeleteLink}
             onOpenQuickAddLink={() =>
               setQuickCapture({ open: true, type: 'tautan', date: TODAY_ISO })
@@ -752,8 +1203,22 @@ export default function App() {
             onUpdateSecurity={handleUpdateSecurity}
             onLockNow={() => setIsLocked(true)}
             onOpenCustomizer={() => setIsCustomizerOpen(true)}
+            onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            onOpenFinance={() => handleOpenFinanceSection('ringkasan')}
             onApplyPreset={handleApplyPreset}
-            onResetWorkspace={() => setState(INITIAL_WORKSPACE_STATE)}
+            onResetWorkspace={() =>
+              setState((prev) => ({
+                ...EMPTY_WORKSPACE_STATE,
+                activePresetId: prev.activePresetId,
+                modules: prev.modules,
+              }))
+            }
+            completedTasksToday={
+              state.tasks.filter((t) => t.dueDate === TODAY_ISO && t.completed).length
+            }
+            totalTasksToday={state.tasks.filter((t) => t.dueDate === TODAY_ISO).length}
+            topStreakDays={state.habits.reduce((max, h) => Math.max(max, h.streakDays), 0)}
+            onNotify={showToast}
             googleUser={googleUser}
             hasDriveToken={hasDriveToken}
             driveBackupMeta={driveBackupMeta}
@@ -866,6 +1331,44 @@ export default function App() {
         onCreateTransaction={handleCreateTransaction}
         onCreateLink={handleCreateLink}
       />
+
+      {/* Welcome Onboarding Modal */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        initialName={state.userName}
+        initialPresetId={state.activePresetId}
+        lang={lang}
+        onComplete={handleCompleteOnboarding}
+        onSkip={handleSkipOnboarding}
+      />
+
+      {/* Global Workspace Quick Search Modal */}
+      <GlobalSearchModal
+        isOpen={isSearchOpen}
+        lang={lang}
+        tasks={state.tasks}
+        events={state.events}
+        notes={state.notes}
+        links={state.links}
+        transactions={state.finance.transactions}
+        hideAmounts={state.finance.hideAmounts}
+        onClose={() => setIsSearchOpen(false)}
+        onNavigateTab={setActiveTab}
+        onOpenFinanceSection={handleOpenFinanceSection}
+      />
+
+      {/* Tactile Action Confirmation Toast */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 md:bottom-8 z-50 max-w-[90vw] px-4 py-2.5 rounded-2xl bg-[#26211B] dark:bg-[#F3EFE6] text-white dark:text-[#1A1714] border border-[#3C352C] dark:border-[#DFD8CA] shadow-lg text-xs font-medium inline-flex items-center gap-2 pointer-events-none"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#D9B64E] dark:text-[#284B2A] shrink-0" aria-hidden="true" />
+          <span className="truncate">{toast.text}</span>
+        </div>
+      )}
     </div>
   );
 }

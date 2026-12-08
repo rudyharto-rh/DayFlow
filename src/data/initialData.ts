@@ -1,4 +1,5 @@
 import { ModuleConfig, ModuleId, PersonaPreset, WorkspaceState } from '../types/modules';
+import { addDaysToIso, formatShortDateLabel, getLocalTodayIso, getRecentMonthMeta } from '../utils/date';
 
 export const BASE_MODULES: ModuleConfig[] = [
   {
@@ -215,7 +216,15 @@ export function applyPresetToModules(presetId: string): ModuleConfig[] {
   }).sort((a, b) => a.order - b.order);
 }
 
-export const TODAY_ISO = '2026-12-07';
+export const TODAY_ISO = getLocalTodayIso();
+const RECENT_MONTHS = getRecentMonthMeta(5, TODAY_ISO);
+const DEMO_FIN_VALUES = [
+  { income: 14500000, expense: 8900000, netWorth: 142600000 },
+  { income: 15200000, expense: 9400000, netWorth: 148400000 },
+  { income: 16800000, expense: 10200000, netWorth: 155000000 },
+  { income: 15900000, expense: 8700000, netWorth: 162200000 },
+  { income: 17400000, expense: 11200000, netWorth: 168410000 },
+];
 
 export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
   userName: 'Nadia & Tim',
@@ -228,7 +237,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 't1',
       title: 'Finalisasi arsitektur modul antarmuka Q1',
       project: 'Produk DayFlow',
-      dueDate: '2026-12-07',
+      dueDate: TODAY_ISO,
       dueTime: '10:30',
       priority: 'tinggi',
       completed: false,
@@ -237,7 +246,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 't2',
       title: 'Kirim ringkasan catatan diskusi ke klien',
       project: 'Klien Studio',
-      dueDate: '2026-12-07',
+      dueDate: TODAY_ISO,
       dueTime: '14:00',
       priority: 'sedang',
       completed: true,
@@ -246,7 +255,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 't3',
       title: 'Rapikan folder referensi riset desain',
       project: 'Pengetahuan',
-      dueDate: '2026-12-07',
+      dueDate: TODAY_ISO,
       dueTime: '16:30',
       priority: 'rendah',
       completed: false,
@@ -255,17 +264,17 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 't4',
       title: 'Bayar tagihan internet & listrik kantor',
       project: 'Rutin Bulanan',
-      dueDate: '2026-12-09',
+      dueDate: addDaysToIso(TODAY_ISO, 2),
       priority: 'tinggi',
       completed: false,
       isRoutine: true,
-      routineInterval: 'Setiap tanggal 9',
+      routineInterval: 'Setiap bulan',
     },
     {
       id: 't5',
       title: 'Review mingguan pencapaian & backlog tugas',
       project: 'Evaluasi',
-      dueDate: '2026-12-11',
+      dueDate: addDaysToIso(TODAY_ISO, 4),
       priority: 'sedang',
       completed: false,
       isRoutine: true,
@@ -275,7 +284,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       id: 't6',
       title: 'Servis berkala perangkat & cadangkan arsip lokal',
       project: 'Pemeliharaan',
-      dueDate: '2026-12-19',
+      dueDate: addDaysToIso(TODAY_ISO, 12),
       priority: 'rendah',
       completed: false,
       isRoutine: true,
@@ -286,7 +295,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e1',
       title: 'Sesi Deep Work: Sketsa Wireframe Modul',
-      date: '2026-12-07',
+      date: TODAY_ISO,
       startTime: '09:00',
       endTime: '11:00',
       category: 'kerja',
@@ -296,7 +305,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e2',
       title: 'Sinkronisasi Mingguan Tim Desain',
-      date: '2026-12-07',
+      date: TODAY_ISO,
       startTime: '13:30',
       endTime: '14:15',
       category: 'kerja',
@@ -306,7 +315,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e3',
       title: 'Olahraga sore & peregangan 30 menit',
-      date: '2026-12-07',
+      date: TODAY_ISO,
       startTime: '17:30',
       endTime: '18:00',
       category: 'pribadi',
@@ -315,7 +324,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e4',
       title: 'Audit jadwal rutin & perpanjangan langganan',
-      date: '2026-12-09',
+      date: addDaysToIso(TODAY_ISO, 2),
       startTime: '10:00',
       endTime: '10:45',
       category: 'rutin',
@@ -324,7 +333,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e5',
       title: 'Lokakarya Penulisan Catatan Terstruktur',
-      date: '2026-12-12',
+      date: addDaysToIso(TODAY_ISO, 5),
       startTime: '15:00',
       endTime: '16:30',
       category: 'pribadi',
@@ -334,7 +343,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
     {
       id: 'e6',
       title: 'Presentasi Roadmap Produk Kuartal Baru',
-      date: '2026-12-17',
+      date: addDaysToIso(TODAY_ISO, 10),
       startTime: '10:00',
       endTime: '11:30',
       category: 'kerja',
@@ -370,7 +379,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         'Memblokir waktu pagi 90 menit tanpa notifikasi membantu menyelesaikan rancangan jauh lebih tenang. Pekan depan coba kurangi rapat mendadak di hari Rabu.',
       kind: 'refleksi',
       folder: 'Jurnal Pribadi',
-      updatedAt: '5 Des 2026',
+      updatedAt: formatShortDateLabel(addDaysToIso(TODAY_ISO, -2), 'id'),
       pinned: false,
     },
   ],
@@ -426,13 +435,10 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
   finance: {
     hideAmounts: false,
     deltaLastMonth: 7800000,
-    monthlyHistory: [
-      { monthKey: '2026-07', labelId: 'Jul', labelEn: 'Jul', income: 14500000, expense: 8900000, netWorth: 142600000 },
-      { monthKey: '2026-08', labelId: 'Agu', labelEn: 'Aug', income: 15200000, expense: 9400000, netWorth: 148400000 },
-      { monthKey: '2026-09', labelId: 'Sep', labelEn: 'Sep', income: 16800000, expense: 10200000, netWorth: 155000000 },
-      { monthKey: '2026-10', labelId: 'Okt', labelEn: 'Oct', income: 15900000, expense: 8700000, netWorth: 162200000 },
-      { monthKey: '2026-11', labelId: 'Nov', labelEn: 'Nov', income: 17400000, expense: 11200000, netWorth: 168410000 },
-    ],
+    monthlyHistory: RECENT_MONTHS.map((m, idx) => ({
+      ...m,
+      ...DEMO_FIN_VALUES[idx],
+    })),
     wallets: [
       { id: 'w1', name: 'BCA Utama', owner: 'Bersama', balance: 4850000 },
       { id: 'w2', name: 'Tunai', owner: 'Nadia', balance: 1200000 },
@@ -446,7 +452,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'keluar',
         category: 'Langganan',
         walletId: 'w1',
-        date: '2026-12-07',
+        date: TODAY_ISO,
         owner: 'Nadia',
         isRoutine: true,
       },
@@ -457,7 +463,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'keluar',
         category: 'Belanja Bulanan',
         walletId: 'w2',
-        date: '2026-12-06',
+        date: addDaysToIso(TODAY_ISO, -1),
         owner: 'Bersama',
       },
       {
@@ -467,7 +473,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'masuk',
         category: 'Pemasukan Proyek',
         walletId: 'w1',
-        date: '2026-12-05',
+        date: addDaysToIso(TODAY_ISO, -2),
         owner: 'Bersama',
       },
       {
@@ -477,7 +483,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'keluar',
         category: 'Transportasi',
         walletId: 'w3',
-        date: '2026-12-04',
+        date: addDaysToIso(TODAY_ISO, -3),
         owner: 'Nadia',
       },
       {
@@ -487,7 +493,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'keluar',
         category: 'Investasi Rutin',
         walletId: 'w1',
-        date: '2026-12-02',
+        date: addDaysToIso(TODAY_ISO, -5),
         owner: 'Bersama',
         isRoutine: true,
       },
@@ -498,7 +504,7 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
         type: 'masuk',
         category: 'Bonus',
         walletId: 'w1',
-        date: '2026-12-01',
+        date: addDaysToIso(TODAY_ISO, -6),
         owner: 'Nadia',
       },
     ],
@@ -517,8 +523,39 @@ export const INITIAL_WORKSPACE_STATE: WorkspaceState = {
       { id: 'a3', name: 'Kas Cadangan Operasional', kind: 'Likuid', value: 6000000, owner: 'Cadangan' },
     ],
     debts: [
-      { id: 'd1', title: 'Reimburse biaya cetak klien', amount: 450000, kind: 'piutang', dueDate: '15 Des 2026', settled: false },
+      {
+        id: 'd1',
+        title: 'Reimburse biaya cetak klien',
+        amount: 450000,
+        kind: 'piutang',
+        dueDate: formatShortDateLabel(addDaysToIso(TODAY_ISO, 8), 'id'),
+        settled: false,
+      },
     ],
+  },
+};
+
+export const EMPTY_WORKSPACE_STATE: WorkspaceState = {
+  userName: 'Pengguna',
+  workspaceLabel: 'Ruang Kerja Pribadi',
+  activePresetId: 'seimbang',
+  modules: applyPresetToModules('seimbang'),
+  dismissedBanner: true,
+  tasks: [],
+  events: [],
+  notes: [],
+  habits: [],
+  links: [],
+  finance: {
+    hideAmounts: false,
+    deltaLastMonth: 0,
+    monthlyHistory: [],
+    wallets: [],
+    transactions: [],
+    budgets: [],
+    goals: [],
+    assets: [],
+    debts: [],
   },
 };
 

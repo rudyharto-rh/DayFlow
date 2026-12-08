@@ -11,7 +11,9 @@ import {
   Link2,
   Plus,
   Repeat,
+  Search,
   SlidersHorizontal,
+  Sparkles,
   Wallet,
 } from 'lucide-react';
 import {
@@ -26,6 +28,7 @@ import {
   TaskItem,
 } from '../types/modules';
 import { TODAY_ISO } from '../data/initialData';
+import { diffDaysIso, formatShortDateLabel } from '../utils/date';
 import { isSafeHttpUrl } from '../utils/security';
 import { AppLang, DICTIONARY } from '../i18n/translations';
 import { FocusHeroModule } from './FocusHeroModule';
@@ -50,6 +53,8 @@ interface HomeModulesGridProps {
   onOpenCustomizer: () => void;
   onToggleTask: (id: string) => void;
   onToggleEvent: (id: string) => void;
+  onUpdateEvent?: (ev: ScheduleEvent) => void;
+  onDeleteEvent?: (id: string) => void;
   onToggleHabit: (id: string) => void;
   onToggleFinanceHide: () => void;
   onOpenFinanceSection: (section: FinanceMenuSection) => void;
@@ -57,6 +62,7 @@ interface HomeModulesGridProps {
     presetType?: 'tugas' | 'jadwal' | 'catatan' | 'keuangan' | 'tautan',
     date?: string
   ) => void;
+  onOpenSearch?: () => void;
   pwa: PWAInstallState;
 }
 
@@ -76,10 +82,13 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
   onOpenCustomizer,
   onToggleTask,
   onToggleEvent,
+  onUpdateEvent,
+  onDeleteEvent,
   onToggleHabit,
   onToggleFinanceHide,
   onOpenFinanceSection,
   onOpenQuickCapture,
+  onOpenSearch,
   pwa,
 }) => {
   const dict = DICTIONARY[lang];
@@ -90,11 +99,10 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
   const upcomingTasks = tasks.filter((item) => !item.completed && item.dueDate > TODAY_ISO);
 
   const daysDiffLabel = (iso: string) => {
-    const targetDay = Number(iso.slice(8, 10));
-    const diff = targetDay - 7;
+    const diff = diffDaysIso(iso, TODAY_ISO);
     if (diff === 1) return dict.homeCards.tomorrow;
     if (diff > 1) return dict.homeCards.daysLeft(diff);
-    return iso;
+    return formatShortDateLabel(iso, lang);
   };
 
   const renderModule = (mod: ModuleConfig) => {
@@ -234,6 +242,17 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
                     </span>
                   </button>
                 ))}
+                {todayTasks.length === 0 && (
+                  <p className="py-4 text-center text-xs text-[#736B60] dark:text-[#A8A093]">
+                    {dict.homeCards.emptyToday}
+                  </p>
+                )}
+                {todayTasks.length > 0 && completedToday === todayTasks.length && (
+                  <div className="p-3 rounded-2xl bg-[#284B2A]/10 dark:bg-[#284B2A]/25 border border-[#284B2A]/25 text-xs font-medium text-[#2A4D2E] dark:text-[#86C48B] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{dict.homeCards.allTodayDone}</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -293,6 +312,11 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
                     </span>
                   </div>
                 ))}
+                {upcomingTasks.length === 0 && (
+                  <p className="py-4 text-center text-xs text-[#736B60] dark:text-[#A8A093]">
+                    {dict.homeCards.emptyUpcoming}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -314,7 +338,10 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
               tasks={tasks}
               lang={lang}
               onToggleEvent={onToggleEvent}
+              onToggleTask={onToggleTask}
               onAddQuickEvent={(date) => onOpenQuickCapture('jadwal', date)}
+              onUpdateEvent={onUpdateEvent}
+              onDeleteEvent={onDeleteEvent}
               embedded
               compact={mod.compact}
             />
@@ -376,6 +403,11 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
                   </div>
                 </button>
               ))}
+              {habits.length === 0 && (
+                <p className="py-4 text-center text-xs text-[#736B60] dark:text-[#A8A093]">
+                  {dict.homeCards.emptyHabits}
+                </p>
+              )}
             </div>
           </section>
         );
@@ -428,6 +460,11 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
                     </p>
                   </button>
                 ))}
+                {notes.length === 0 && (
+                  <p className="py-4 text-center text-xs text-[#736B60] dark:text-[#A8A093]">
+                    {dict.homeCards.emptyNotes}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -491,6 +528,11 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
                   </a>
                 );
               })}
+              {links.length === 0 && (
+                <p className="py-4 text-center text-xs text-[#736B60] dark:text-[#A8A093]">
+                  {dict.homeCards.emptyLinks}
+                </p>
+              )}
             </div>
           </section>
         );
@@ -517,6 +559,22 @@ export const HomeModulesGrid: React.FC<HomeModulesGridProps> = ({
   return (
     <div className="space-y-6">
       <PWAHomeInstallBanner lang={lang} pwa={pwa} />
+
+      {onOpenSearch && (
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          className="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#1F1C18] border border-[#E6E1D6] dark:border-[#2F2B25] hover:border-[#C7A23A] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+        >
+          <span className="flex items-center gap-2.5 text-xs text-[#736B60] dark:text-[#A8A093] min-w-0">
+            <Search className="w-4 h-4 text-[#877E72] shrink-0" aria-hidden="true" />
+            <span className="truncate">{dict.homeCards.quickSearchPlaceholder}</span>
+          </span>
+          <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F2EFE7] dark:bg-[#2A2620] border border-[#E6E1D6] dark:border-[#342F28] text-[10px] font-mono font-medium text-[#5C544B] dark:text-[#C9C1B4] shrink-0">
+            Ctrl K
+          </kbd>
+        </button>
+      )}
 
       {!dismissedBanner && (
         <div className="rounded-3xl bg-[#F4EEDB] dark:bg-[#2A2417] border border-dashed border-[#C7A23A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

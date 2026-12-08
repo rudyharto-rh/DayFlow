@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, BarChart3, PieChart as PieChartIcon } from 'lucide-react';
 import { FinanceMenuSection, FinanceState } from '../types/modules';
+import { TODAY_ISO } from '../data/initialData';
+import { getShortMonthName, parseIsoParts } from '../utils/date';
 import { AppLang, DICTIONARY } from '../i18n/translations';
 import { formatCompactJt, formatRupiah } from './FinanceModule';
 
@@ -75,6 +77,8 @@ export const FinanceAnalyticsDashboard: React.FC<FinanceAnalyticsDashboardProps>
   );
 
   const monthlySeries = useMemo<MonthSeriesPoint[]>(() => {
+    const todayParts = parseIsoParts(TODAY_ISO);
+    const currentMonthKey = `${todayParts.year}-${String(todayParts.month).padStart(2, '0')}`;
     const history = (finance.monthlyHistory ?? []).map((item) => ({
       monthKey: item.monthKey,
       label: lang === 'en' ? item.labelEn : item.labelId,
@@ -86,8 +90,8 @@ export const FinanceAnalyticsDashboard: React.FC<FinanceAnalyticsDashboardProps>
     return [
       ...history,
       {
-        monthKey: '2026-12',
-        label: lang === 'en' ? 'Dec' : 'Des',
+        monthKey: currentMonthKey,
+        label: getShortMonthName(todayParts.month, lang),
         income: currentIncome,
         expense: currentExpense,
         netWorth: currentNetWorth,
@@ -98,13 +102,14 @@ export const FinanceAnalyticsDashboard: React.FC<FinanceAnalyticsDashboardProps>
   const safeMonthIdx = Math.min(selectedMonthIdx, monthlySeries.length - 1);
   const activeMonth = monthlySeries[safeMonthIdx];
   const prevMonth = safeMonthIdx > 0 ? monthlySeries[safeMonthIdx - 1] : null;
+  const activeMonthYearLabel = `${activeMonth.label} ${activeMonth.monthKey.slice(0, 4)}`;
 
   const activeSurplus = activeMonth.income - activeMonth.expense;
   const momNetWorthDiff = prevMonth ? activeMonth.netWorth - prevMonth.netWorth : finance.deltaLastMonth;
   const momNetWorthPct =
     prevMonth && prevMonth.netWorth > 0
       ? ((momNetWorthDiff / prevMonth.netWorth) * 100).toFixed(1)
-      : '4.6';
+      : '0.0';
 
   // KPI calculations for current month
   const netCashflow = currentIncome - currentExpense;
@@ -380,7 +385,7 @@ export const FinanceAnalyticsDashboard: React.FC<FinanceAnalyticsDashboardProps>
           <div className="rounded-2xl bg-[#FAF8F4] dark:bg-[#26221D] border border-[#ECE7DD] dark:border-[#342F28] px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <div>
               <p className="text-[11px] font-medium text-[#736B60] dark:text-[#A8A093]">
-                {d.selectedMonthLabel(activeMonth.label)}
+                {d.selectedMonthLabel(activeMonthYearLabel)}
               </p>
               {trendMode === 'networth' ? (
                 <p className="text-base font-bold text-[#26211B] dark:text-[#F3EFE6] tabular-nums">

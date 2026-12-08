@@ -6,6 +6,7 @@ import {
   Cloud,
   CloudDownload,
   CloudUpload,
+  Copy,
   Download,
   Fingerprint,
   Globe,
@@ -15,12 +16,15 @@ import {
   Moon,
   RefreshCw,
   RotateCcw,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Unlock,
   Upload,
   User,
+  Wallet,
 } from 'lucide-react';
 import { ModuleConfig } from '../types/modules';
 import { PERSONA_PRESETS } from '../data/initialData';
@@ -40,6 +44,7 @@ import {
 import { DriveBackupFileMeta } from '../utils/googleDriveSync';
 import { PWAInstallState } from '../hooks/usePWAInstall';
 import { PWAInstallSection } from './PWAInstallPanel';
+import { APP_NAME } from '../config/brand';
 
 interface SettingsMoreViewProps {
   userName: string;
@@ -54,8 +59,14 @@ interface SettingsMoreViewProps {
   onUpdateSecurity: (next: SecurityConfig | null) => void;
   onLockNow: () => void;
   onOpenCustomizer: () => void;
+  onOpenOnboarding?: () => void;
+  onOpenFinance?: () => void;
   onApplyPreset: (presetId: string) => void;
   onResetWorkspace: () => void;
+  completedTasksToday?: number;
+  totalTasksToday?: number;
+  topStreakDays?: number;
+  onNotify?: (message: string) => void;
   // Backup & Google Drive Sync props
   googleUser: FirebaseUser | null;
   hasDriveToken: boolean;
@@ -89,7 +100,11 @@ type PendingConfirmation =
       message: string;
     }
   | {
-      kind: 'reset_demo';
+      kind: 'reset_demo_step1';
+      message: string;
+    }
+  | {
+      kind: 'reset_demo_step2';
       message: string;
     };
 
@@ -117,8 +132,14 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
   onUpdateSecurity,
   onLockNow,
   onOpenCustomizer,
+  onOpenOnboarding,
+  onOpenFinance,
   onApplyPreset,
   onResetWorkspace,
+  completedTasksToday = 0,
+  totalTasksToday = 0,
+  topStreakDays = 0,
+  onNotify,
   googleUser,
   hasDriveToken,
   driveBackupMeta,
@@ -158,11 +179,74 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
     text: string;
   } | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmation | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     void checkBiometricSupport().then(setBiometricSupported);
   }, []);
+
+  const shareUrl =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://app.dayflow.workspace';
+
+  const copyTextSafe = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.setAttribute('readonly', '');
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(el);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleCopyText = async (text: string) => {
+    const ok = await copyTextSafe(text);
+    if (ok) {
+      setShareFeedback({ kind: 'ok', text: t.share.copiedToast });
+      onNotify?.(t.share.copiedToast);
+    } else {
+      setShareFeedback({ kind: 'err', text: t.share.shareFailed });
+    }
+  };
+
+  const handleNativeShare = async () => {
+    const inviteMsg = t.share.inviteText(shareUrl);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: APP_NAME,
+          text: inviteMsg,
+          url: shareUrl,
+        });
+        setShareFeedback({ kind: 'ok', text: t.share.sharedToast });
+        onNotify?.(t.share.sharedToast);
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        // Fallback to copying invite text
+      }
+    }
+    await handleCopyText(inviteMsg);
+  };
 
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -406,6 +490,15 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
   const handleConfirmPending = async () => {
     if (!pendingConfirm) return;
     const action = pendingConfirm;
+
+    if (action.kind === 'reset_demo_step1') {
+      setPendingConfirm({
+        kind: 'reset_demo_step2',
+        message: sb.confirmResetStep2,
+      });
+      return;
+    }
+
     setPendingConfirm(null);
 
     if (action.kind === 'drive_overwrite') {
@@ -427,8 +520,9 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
     } else if (action.kind === 'local_import') {
       onApplyBackupPayload(action.payload);
       setSyncFeedback({ kind: 'ok', text: sb.statusImported });
-    } else if (action.kind === 'reset_demo') {
+    } else if (action.kind === 'reset_demo_step2') {
       onResetWorkspace();
+      setSyncFeedback({ kind: 'ok', text: sb.statusResetDone });
     }
   };
 
@@ -457,6 +551,97 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
           </div>
           <User className="w-4 h-4 text-[#877E72] shrink-0" aria-hidden="true" />
         </div>
+      </section>
+
+      {/* Finance Workspace Quick Access (Always reachable even if hidden on Home) */}
+      {onOpenFinance && (
+        <section className="rounded-3xl bg-white dark:bg-[#1F1C18] border border-[#E6E1D6] dark:border-[#2F2B25] overflow-hidden">
+          <button
+            type="button"
+            onClick={onOpenFinance}
+            className="w-full p-5 flex items-center justify-between gap-4 hover:bg-[#FAF8F4] dark:hover:bg-[#26221D] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#284B2A] text-white flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#26211B] dark:text-[#F3EFE6]">
+                  {t.financeShortcutTitle}
+                </p>
+                <p className="text-xs text-[#736B60] dark:text-[#A8A093]">{t.financeShortcutSub}</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#877E72] shrink-0" aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
+      {/* Share & Refer Friends Card (Privacy-Safe) */}
+      <section className="rounded-3xl bg-white dark:bg-[#1F1C18] border border-[#E6E1D6] dark:border-[#2F2B25] p-5 md:p-6 space-y-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#C7A23A]/15 text-[#8D6F1B] dark:text-[#E3C15A] flex items-center justify-center shrink-0">
+            <Share2 className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-semibold text-[#26211B] dark:text-[#F3EFE6]">
+              {t.share.title}
+            </h3>
+            <p className="text-xs text-[#736B60] dark:text-[#A8A093] mt-0.5 leading-relaxed">
+              {t.share.sub}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            className="min-h-[38px] px-4 py-2 rounded-xl bg-[#284B2A] hover:bg-[#1F3C21] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.share.shareAppBtn}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCopyText(t.share.inviteText(shareUrl))}
+            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] hover:bg-[#EFECE3] dark:hover:bg-[#302B24] border border-[#E6E1D6] dark:border-[#342F28] text-xs font-medium text-[#26211B] dark:text-[#F3EFE6] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.share.copyInviteBtn}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              handleCopyText(
+                t.share.progressText(
+                  userName,
+                  completedTasksToday,
+                  totalTasksToday,
+                  topStreakDays,
+                  shareUrl
+                )
+              )
+            }
+            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#FAF8F4] dark:bg-[#26221D] hover:bg-[#EFECE3] dark:hover:bg-[#302B24] border border-[#E6E1D6] dark:border-[#342F28] text-xs font-medium text-[#26211B] dark:text-[#F3EFE6] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#C7A23A]" aria-hidden="true" />
+            <span>{t.share.copyProgressBtn}</span>
+          </button>
+        </div>
+
+        {shareFeedback && (
+          <p
+            role="status"
+            className={`text-xs font-medium ${
+              shareFeedback.kind === 'ok'
+                ? 'text-[#2A4D2E] dark:text-[#86C48B]'
+                : 'text-[#B36352] dark:text-[#E3907E]'
+            }`}
+          >
+            {shareFeedback.text}
+          </p>
+        )}
       </section>
 
       {/* Backup & Google Drive Sync Card */}
@@ -716,6 +901,27 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
           </div>
         </div>
 
+        {onOpenOnboarding && (
+          <button
+            type="button"
+            onClick={onOpenOnboarding}
+            className="w-full p-5 flex items-center justify-between gap-4 hover:bg-[#FAF8F4] dark:hover:bg-[#26221D] transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#284B2A]/15 text-[#284B2A] dark:text-[#86C48B] flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#26211B] dark:text-[#F3EFE6]">
+                  {t.onboardingBtnTitle}
+                </p>
+                <p className="text-xs text-[#736B60] dark:text-[#A8A093]">{t.onboardingBtnSub}</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#877E72] shrink-0" aria-hidden="true" />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onOpenCustomizer}
@@ -907,14 +1113,14 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
         )}
       </section>
 
-      {/* Reset Demo Data */}
+      {/* Reset Demo Data (2-step Yes verification to empty everything) */}
       <section className="rounded-3xl bg-white dark:bg-[#1F1C18] border border-[#E6E1D6] dark:border-[#2F2B25] overflow-hidden">
         <button
           type="button"
           onClick={() =>
             setPendingConfirm({
-              kind: 'reset_demo',
-              message: sb.confirmReset,
+              kind: 'reset_demo_step1',
+              message: sb.confirmResetStep1,
             })
           }
           className="w-full p-5 flex items-center justify-between gap-4 hover:bg-[#FAF8F4] dark:hover:bg-[#26221D] transition-colors text-left cursor-pointer"
@@ -939,17 +1145,33 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={sb.confirmTitle}
+          aria-label={
+            pendingConfirm.kind === 'reset_demo_step1'
+              ? sb.confirmResetStep1Title
+              : pendingConfirm.kind === 'reset_demo_step2'
+                ? sb.confirmResetStep2Title
+                : sb.confirmTitle
+          }
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div className="bg-white dark:bg-[#1F1C18] w-full max-w-md rounded-3xl border border-[#E6E1D6] dark:border-[#2F2B25] p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#C7A23A]/15 text-[#8D6F1B] dark:text-[#E3C15A] flex items-center justify-center shrink-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  pendingConfirm.kind === 'reset_demo_step2'
+                    ? 'bg-[#B36352]/15 text-[#B36352] dark:text-[#E3907E]'
+                    : 'bg-[#C7A23A]/15 text-[#8D6F1B] dark:text-[#E3C15A]'
+                }`}
+              >
                 <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
               <div className="space-y-1">
                 <h4 className="text-base font-semibold text-[#26211B] dark:text-[#F3EFE6]">
-                  {sb.confirmTitle}
+                  {pendingConfirm.kind === 'reset_demo_step1'
+                    ? sb.confirmResetStep1Title
+                    : pendingConfirm.kind === 'reset_demo_step2'
+                      ? sb.confirmResetStep2Title
+                      : sb.confirmTitle}
                 </h4>
                 <p className="text-xs text-[#5C544B] dark:text-[#C9C1B4] leading-relaxed">
                   {pendingConfirm.message}
@@ -968,9 +1190,17 @@ export const SettingsMoreView: React.FC<SettingsMoreViewProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmPending}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[#26211B] dark:bg-[#E7E1D6] hover:bg-[#3A332B] dark:hover:bg-[#F5F1E8] text-white dark:text-[#1A1714] text-xs font-semibold cursor-pointer"
+                className={`min-h-[38px] px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
+                  pendingConfirm.kind === 'reset_demo_step2'
+                    ? 'bg-[#B36352] hover:bg-[#9B5141] text-white'
+                    : 'bg-[#26211B] dark:bg-[#E7E1D6] hover:bg-[#3A332B] dark:hover:bg-[#F5F1E8] text-white dark:text-[#1A1714]'
+                }`}
               >
-                {sb.confirmBtn}
+                {pendingConfirm.kind === 'reset_demo_step1'
+                  ? sb.confirmResetStep1Yes
+                  : pendingConfirm.kind === 'reset_demo_step2'
+                    ? sb.confirmResetStep2Yes
+                    : sb.confirmBtn}
               </button>
             </div>
           </div>
