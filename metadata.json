@@ -1,0 +1,6 @@
+{
+  "name": "Rangkai",
+  "description": "Aplikasi produktivitas, jadwal, dan catatan all-in-one berbasis modul yang dapat disesuaikan untuk kebutuhan setiap pengguna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
